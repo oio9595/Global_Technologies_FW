@@ -107,12 +107,12 @@ typedef struct tag_ID601_LD_INFO
 /********************** ID601 LD Trans 12bit Frame **********************/
 /* [Command field:4][LD:12 * CHANNEL] */
 #define ID601_LD_12B_PAYLOAD_BIT_COUNT      (12U)
-#define ID601_LD_12B_SERIAL_BIT_COUNT       ((4U + ID601_LD_12B_PAYLOAD_BIT_COUNT * ID601_CH_SIZE_MAX) * ID601_DAISY_LENGTH_MAX)
+#define ID601_LD_12B_SERIAL_BIT_COUNT       (4U + ID601_LD_12B_PAYLOAD_BIT_COUNT * ID601_CH_SIZE_MAX)
 #define ID601_LD_12B_COMMAND                (0x0FU)
 /********************** ID601 LD Trans 14bit Frame **********************/
 /* [Command field:4][LD:14 * CHANNEL] */
 #define ID601_LD_14B_PAYLOAD_BIT_COUNT      (14U)
-#define ID601_LD_14B_SERIAL_BIT_COUNT       ((4U + ID601_LD_14B_PAYLOAD_BIT_COUNT * ID601_CH_SIZE_MAX) * ID601_DAISY_LENGTH_MAX)
+#define ID601_LD_14B_SERIAL_BIT_COUNT       (4U + ID601_LD_14B_PAYLOAD_BIT_COUNT * ID601_CH_SIZE_MAX)
 #define ID601_LD_14B_COMMAND                (0x0FU)
 /********************** ID601 Fault Read Frame **********************/
 /* [Command field:4] */
