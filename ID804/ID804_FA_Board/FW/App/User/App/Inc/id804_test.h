@@ -46,7 +46,37 @@ extern "C" {
 /* Exported functions prototypes ---------------------------------------------*/
 
 /* USER CODE BEGIN EFP */
-
+extern void id804_test_iih_iil(void);
+extern void id804_test_v_temp_sen(void);
+extern void id804_test_v_bgr(void);
+extern void id804_test_1v5_ldo(void);
+extern void id804_test_osc(void);
+extern void id804_test_adc_gain(void);
+extern void id804_test_adc_temp(void);
+extern void id804_test_driver_r(void);
+extern void id804_test_driver_g(void);
+extern void id804_test_driver_b(void);
+extern void id804_test_deepsleep(void);
+extern void id804_test_sleep(void);
+extern void id804_test_active(void);
+extern void id804_test_por(void);
+extern void id804_test_protocol_1p8_mhz(void);
+extern void id804_test_protocol_2p0_mhz(void);
+extern void id804_test_protocol_2p2_mhz(void);
+extern void id804_test_protocol_can(void);
+extern void id804_test_protocol_lvds(void);
+extern void id804_test_vdd_osc(void);
+extern void id804_test_uvlo(void);
+extern void id804_test_r_open(void);
+extern void id804_test_g_open(void);
+extern void id804_test_b_open(void);
+extern void id804_test_r_short(void);
+extern void id804_test_g_short(void);
+extern void id804_test_b_short(void);
+extern void id804_test_sio1_se(void);
+extern void id804_test_sio2_se(void);
+extern void id804_test_sio1_lvds(void);
+extern void id804_test_sio2_lvds(void);
 /* USER CODE END EFP */
 
 #ifdef __cplusplus

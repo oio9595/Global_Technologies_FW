@@ -25,6 +25,8 @@
 #include "drv_id804_manchester.h"
 #include "drv_timer.h"
 #include "drv_gpio.h"
+#include "drv_uart.h"
+
 /* USER CODE END Includes */
 
 /* Private typedef -----------------------------------------------------------*/
@@ -72,6 +74,25 @@ static const id804_comm_ops_t* gp_id804_comm_ops = NULL;
 
 /* Private user code ---------------------------------------------------------*/
 /* USER CODE BEGIN 0 */
+/**
+ * @brief  Print the result of an ID804 communication attempt.
+ * @param  comm_result  The result of the communication attempt.
+ */
+static void id804_print_comm_result(id804_comm_result_t comm_result,  uint16_t dev_addr, uint16_t target, uint32_t data)
+{
+    switch (comm_result)
+    {
+        case ID804_COMM_NONE:         {drv_uart_printf("\r\n    [ID804] [Comm Result] None"); break;}
+        case ID804_COMM_WRITE_OK:     {drv_uart_printf("\r\n    [ID804] [Comm Result] Write OK"); break;}
+        case ID804_COMM_READ_OK:      {drv_uart_printf("\r\n    [ID804] [Comm Result] Read OK"); break;}
+        case ID804_COMM_ERR_DEV_ADDR: {drv_uart_printf("\r\n    [ID804] [Comm Result] Error: Invalid Device Address [0x%04X | 0x%02X | 0x%06X]", dev_addr, target, data); break;}
+        case ID804_COMM_ERR_CMD:      {drv_uart_printf("\r\n    [ID804] [Comm Result] Error: Invalid Command [0x%04X | 0x%02X | 0x%06X]", dev_addr, target, data); break;}
+        case ID804_COMM_ERR_ADDR:     {drv_uart_printf("\r\n    [ID804] [Comm Result] Error: Invalid Address [0x%04X | 0x%02X | 0x%06X]", dev_addr, target, data); break;}
+        case ID804_COMM_ERR_I2C:      {drv_uart_printf("\r\n    [ID804] [Comm Result] Error: I2C Failure [0x%02X | 0x%06X]", target, data); break;}
+        case ID804_COMM_ERR_SPI:      {drv_uart_printf("\r\n    [ID804] [Comm Result] Error: SPI Failure [0x%04X | 0x%02X | 0x%06X]", dev_addr, target, data); break;}
+        default:                      {drv_uart_printf("\r\n    [ID804] [Comm Result] Error: Unknown Error [0x%04X | 0x%02X | 0x%06X]", dev_addr, target, data); break;}
+    }
+}
 
 /**
  * @brief Boot the ID804 device in I2C mode.
@@ -255,9 +276,10 @@ id804_comm_mode_t id804_get_comm_mode(void)
  * @param p_data Pointer to store the read data.
  * @return The result of the communication operation.
  */
-id804_comm_result_t id804_read(uint16_t dev_addr, uint8_t target, uint64_t* p_data)
+void id804_read(uint16_t dev_addr, uint8_t target, uint64_t* p_data)
 {
-    return gp_id804_comm_ops->read_func(dev_addr, target, p_data);
+    id804_comm_result_t result = gp_id804_comm_ops->read_func(dev_addr, target, p_data);
+    id804_print_comm_result(result, dev_addr, target, *p_data);
 }
 
 /**
@@ -267,8 +289,9 @@ id804_comm_result_t id804_read(uint16_t dev_addr, uint8_t target, uint64_t* p_da
  * @param data The data to write.
  * @return The result of the communication operation.
  */
-id804_comm_result_t id804_write(uint16_t dev_addr, uint8_t target, uint64_t data)
+void id804_write(uint16_t dev_addr, uint8_t target, uint64_t data)
 {
-    return gp_id804_comm_ops->write_func(dev_addr, target, data);
+    id804_comm_result_t result = gp_id804_comm_ops->write_func(dev_addr, target, data);
+    id804_print_comm_result(result, dev_addr, target, data);
 }
 /* USER CODE END 0 */

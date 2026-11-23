@@ -31,6 +31,7 @@
 #include "drv_timer.h"
 #include "drv_id804.h"
 #include "id804_metadata.h"
+#include "id804_test.h"
 /* USER CODE END Includes */
 
 /* Private typedef -----------------------------------------------------------*/
@@ -220,26 +221,6 @@ static cli_request_t gt_cli_request;
 /* USER CODE BEGIN 0 */
 
 /**
- * @brief  Print the result of an ID804 communication attempt.
- * @param  comm_result  The result of the communication attempt.
- */
-static void cli_print_id804_comm_result(id804_comm_result_t comm_result,  uint16_t dev_addr, uint16_t target, uint32_t data)
-{
-    switch (comm_result)
-    {
-        case ID804_COMM_NONE:         {drv_uart_printf("\r\n    [ID804] [Comm Result] None"); break;}
-        case ID804_COMM_WRITE_OK:     {drv_uart_printf("\r\n    [ID804] [Comm Result] Write OK"); break;}
-        case ID804_COMM_READ_OK:      {drv_uart_printf("\r\n    [ID804] [Comm Result] Read OK"); break;}
-        case ID804_COMM_ERR_DEV_ADDR: {drv_uart_printf("\r\n    [ID804] [Comm Result] Error: Invalid Device Address [0x%04X | 0x%02X | 0x%06X]", dev_addr, target, data); break;}
-        case ID804_COMM_ERR_CMD:      {drv_uart_printf("\r\n    [ID804] [Comm Result] Error: Invalid Command [0x%04X | 0x%02X | 0x%06X]", dev_addr, target, data); break;}
-        case ID804_COMM_ERR_ADDR:     {drv_uart_printf("\r\n    [ID804] [Comm Result] Error: Invalid Address [0x%04X | 0x%02X | 0x%06X]", dev_addr, target, data); break;}
-        case ID804_COMM_ERR_I2C:      {drv_uart_printf("\r\n    [ID804] [Comm Result] Error: I2C Failure [0x%02X | 0x%06X]", target, data); break;}
-        case ID804_COMM_ERR_SPI:      {drv_uart_printf("\r\n    [ID804] [Comm Result] Error: SPI Failure [0x%04X | 0x%02X | 0x%06X]", dev_addr, target, data); break;}
-        default:                      {drv_uart_printf("\r\n    [ID804] [Comm Result] Error: Unknown Error [0x%04X | 0x%02X | 0x%06X]", dev_addr, target, data); break;}
-    }
-}
-
-/**
  * @brief  Print the CLI banner with firmware information.
  *         This includes build date, firmware version, and Git revision.
  *         Also displays the CLI prompt.
@@ -351,7 +332,6 @@ static void cli_command_parse(msg_buffer_t* p_msg)
  */
 static void cli_command_execute(void)
 {
-    id804_comm_result_t comm_result = ID804_COMM_NONE;
     switch (gt_cli_request.last_command)
     {
         case CLI_CMD_NONE:
@@ -553,39 +533,33 @@ static void cli_command_execute(void)
         }
         case CLI_CMD_ID804_RESET:
         {
-            comm_result = id804_write(gt_cli_request.val_1, ID804_CMD_RESET, 0U);
-            cli_print_id804_comm_result(comm_result, gt_cli_request.val_1, ID804_CMD_RESET, 0U);
+            id804_write(gt_cli_request.val_1, ID804_CMD_RESET, 0U);
             break;
         }
         case CLI_CMD_ID804_INITBIDIR:
         {
             uint64_t dummy = 0U;
-            comm_result = id804_read(gt_cli_request.val_1, ID804_CMD_INITBIDIR, &dummy);
-            cli_print_id804_comm_result(comm_result, gt_cli_request.val_1, ID804_CMD_INITBIDIR, dummy);
+            id804_read(gt_cli_request.val_1, ID804_CMD_INITBIDIR, &dummy);
             break;
         }
         case CLI_CMD_ID804_CLRERROR:
         {
-            comm_result = id804_write(gt_cli_request.val_1, ID804_CMD_CLRERROR, 0U);
-            cli_print_id804_comm_result(comm_result, gt_cli_request.val_1, ID804_CMD_CLRERROR, 0U);
+            id804_write(gt_cli_request.val_1, ID804_CMD_CLRERROR, 0U);
             break;
         }
         case CLI_CMD_ID804_GOSLEEP:
         {
-            comm_result = id804_write(gt_cli_request.val_1, ID804_CMD_GOSLEEP, 0U);
-            cli_print_id804_comm_result(comm_result, gt_cli_request.val_1, ID804_CMD_GOSLEEP, 0U);
+            id804_write(gt_cli_request.val_1, ID804_CMD_GOSLEEP, 0U);
             break;
         }
         case CLI_CMD_ID804_GOACTIVE:
         {
-            comm_result = id804_write(gt_cli_request.val_1, ID804_CMD_GOACTIVE, 0U);
-            cli_print_id804_comm_result(comm_result, gt_cli_request.val_1, ID804_CMD_GOACTIVE, 0U);
+            id804_write(gt_cli_request.val_1, ID804_CMD_GOACTIVE, 0U);
             break;
         }
         case CLI_CMD_ID804_GODEEPSLEEP:
         {
-            comm_result = id804_write(gt_cli_request.val_1, ID804_CMD_GODEEPSLEEP, 0U);
-            cli_print_id804_comm_result(comm_result, gt_cli_request.val_1, ID804_CMD_GODEEPSLEEP, 0U);
+            id804_write(gt_cli_request.val_1, ID804_CMD_GODEEPSLEEP, 0U);
             break;
         }
         case CLI_CMD_ID804_ME:
@@ -595,13 +569,11 @@ static void cli_command_execute(void)
             uint64_t data = gt_cli_request.val_4;
             if (GET == gt_cli_request.val_1)
             {
-                comm_result = id804_read(dev_addr, target, &data);
-                cli_print_id804_comm_result(comm_result, dev_addr, target, data);
+                id804_read(dev_addr, target, &data);
             }
             else if (SET == gt_cli_request.val_1)
             {
-                comm_result = id804_write(dev_addr, target, data);
-                cli_print_id804_comm_result(comm_result, dev_addr, target, data);
+                id804_write(dev_addr, target, data);
             }
             else
             {
@@ -617,13 +589,11 @@ static void cli_command_execute(void)
 
             if (GET == gt_cli_request.val_1)
             {
-                comm_result = id804_read(dev_addr, target, &data);
-                cli_print_id804_comm_result(comm_result, dev_addr, target, data);
+                id804_read(dev_addr, target, &data);
             }
             else if (SET == gt_cli_request.val_1)
             {
-                comm_result = id804_write(dev_addr, target, data);
-                cli_print_id804_comm_result(comm_result, dev_addr, target, data);
+                id804_write(dev_addr, target, data);
             }
             else
             {
@@ -633,681 +603,159 @@ static void cli_command_execute(void)
         }
         case CLI_CMD_ID804_TEST_IIH_IIL:
         {
-            drv_gpio_id804_vcc(ID804_VCC_5V0);
-            drv_uart_printf("\r\n    ID804 VDD set to 5V.");
-
-            drv_gpio_id804_vled(ID804_VLED_ON);
-            drv_uart_printf("\r\n    ID804 VLED turned ON.");
-
-            drv_gpio_id804_sio1_lvds(ID804_IO_CON);
-            drv_uart_printf("\r\n    ID804 SIO1 LVDS set to ENABLE.");
-
-            drv_gpio_id804_sio2_lvds(ID804_IO_CON);
-            drv_uart_printf("\r\n    ID804 SIO2 LVDS set to ENABLE.");
-
-            drv_gpio_buffer_output_disable();
-            drv_gpio_id804_tm0_to_OPEN();
+            id804_test_iih_iil();
             break;
         }
         case CLI_CMD_ID804_TEST_V_TEMP_SEN:
         {
-            id804_boot_i2c();
-            drv_gpio_buffer_output_disable();
-            drv_uart_printf("\r\n    ID804 boot with \"SINGLE I2C\" executed.");
-
-            uint16_t dev_addr = ID804_DEV_ADDR_DUMMY;
-            uint16_t target = 0xE0U;
-            uint64_t data = 0x800U;
-            comm_result = id804_write(dev_addr, target, data);
-            cli_print_id804_comm_result(comm_result, dev_addr, target, data);
-
-            dev_addr = ID804_DEV_ADDR_DUMMY;
-            target = 0xE0U;
-            data = 0x808U;
-            comm_result = id804_write(dev_addr, target, data);
-            cli_print_id804_comm_result(comm_result, dev_addr, target, data);
+            id804_test_v_temp_sen();
             break;
         }
         case CLI_CMD_ID804_TEST_V_BGR:
         {
-            id804_boot_i2c();
-            drv_gpio_buffer_output_disable();
-            drv_uart_printf("\r\n    ID804 boot with \"SINGLE I2C\" executed.");
-
-            uint16_t dev_addr = ID804_DEV_ADDR_DUMMY;
-            uint16_t target = 0xE0U;
-            uint64_t data = 0x800U;
-            comm_result = id804_write(dev_addr, target, data);
-            cli_print_id804_comm_result(comm_result, dev_addr, target, data);
-
-            dev_addr = ID804_DEV_ADDR_DUMMY;
-            target = 0xE0U;
-            data = 0x818U;
-            comm_result = id804_write(dev_addr, target, data);
-            cli_print_id804_comm_result(comm_result, dev_addr, target, data);
+            id804_test_v_bgr();
             break;
         }
         case CLI_CMD_ID804_TEST_1V5_LDO:
         {
-            id804_boot_i2c();
-            drv_gpio_buffer_output_disable();
-            drv_uart_printf("\r\n    ID804 boot with \"SINGLE I2C\" executed.");
-
-            uint16_t dev_addr = ID804_DEV_ADDR_DUMMY;
-            uint16_t target = 0xE0U;
-            uint64_t data = 0x800U;
-            comm_result = id804_write(dev_addr, target, data);
-            cli_print_id804_comm_result(comm_result, dev_addr, target, data);
-
-            dev_addr = ID804_DEV_ADDR_DUMMY;
-            target = 0xE0U;
-            data = 0x820U;
-            comm_result = id804_write(dev_addr, target, data);
-            cli_print_id804_comm_result(comm_result, dev_addr, target, data);
+            id804_test_1v5_ldo();
             break;
         }
         case CLI_CMD_ID804_TEST_OSC:
         {
-            id804_boot_i2c();
-            drv_uart_printf("\r\n    ID804 boot with \"SINGLE I2C\" executed.");
-
-            uint16_t dev_addr = ID804_DEV_ADDR_DUMMY;
-            uint16_t target = 0xE0U;
-            uint64_t data = 0x800U;
-            comm_result = id804_write(dev_addr, target, data);
-            cli_print_id804_comm_result(comm_result, dev_addr, target, data);
-
-            dev_addr = ID804_DEV_ADDR_DUMMY;
-            target = 0xE0U;
-            data = 0xC00U;
-            comm_result = id804_write(dev_addr, target, data);
-            cli_print_id804_comm_result(comm_result, dev_addr, target, data);
+            id804_test_osc();
             break;
         }
         case CLI_CMD_ID804_TEST_ADC_GAIN:
         {
-            id804_boot_i2c();
-            drv_gpio_buffer_output_disable();
-            drv_uart_printf("\r\n    ID804 boot with \"SINGLE I2C\" executed.");
-
-            uint16_t dev_addr = ID804_DEV_ADDR_DUMMY;
-            uint16_t target = 0xE0U;
-            uint64_t data = 0x800U;
-            comm_result = id804_write(dev_addr, target, data);
-            cli_print_id804_comm_result(comm_result, dev_addr, target, data);
-
-            dev_addr = ID804_DEV_ADDR_DUMMY;
-            target = 0xE0U;
-            data = 0x810U;
-            comm_result = id804_write(dev_addr, target, data);
-            cli_print_id804_comm_result(comm_result, dev_addr, target, data);
+            id804_test_adc_gain();
             break;
         }
         case CLI_CMD_ID804_TEST_ADC_TEMP:
         {
-            id804_boot_i2c();
-            drv_uart_printf("\r\n    ID804 boot with \"SINGLE I2C\" executed.");
-
-            uint16_t dev_addr = ID804_DEV_ADDR_DUMMY;
-            uint16_t target = 0xE0U;
-            uint64_t data = 0x800U;
-            comm_result = id804_write(dev_addr, target, data);
-            cli_print_id804_comm_result(comm_result, dev_addr, target, data);
-
-            drv_timer_delay_ms(1000U);
-
-            dev_addr = ID804_DEV_ADDR_DUMMY;
-            target = 0x03U;
-            data = 0x000U;
-            comm_result = id804_read(dev_addr, target, &data);
-            cli_print_id804_comm_result(comm_result, dev_addr, target, data);
-            float temp = (30 + ((float)data - 440) / 4.4f);
-            drv_uart_printf("\r\n    [ID804] [Temp] %.3f\r\n", (double)temp);
+            id804_test_adc_temp();
             break;
         }
         case CLI_CMD_ID804_TEST_DRIVER_R:
         {
-            id804_boot_i2c();
-            drv_uart_printf("\r\n    ID804 boot with \"SINGLE I2C\" executed.");
-
-            drv_gpio_id804_vled(ID804_VLED_OFF);
-            drv_uart_printf("\r\n    ID804 VLED turned OFF.");
-
-            uint16_t dev_addr = ID804_DEV_ADDR_DUMMY;
-            uint16_t target = 0xE0U;
-            uint64_t data = 0x800U;
-            comm_result = id804_write(dev_addr, target, data);
-            cli_print_id804_comm_result(comm_result, dev_addr, target, data);
-
-            dev_addr = ID804_DEV_ADDR_DUMMY;
-            target = 0xE3U;
-            data = 0xA5AU;
-            comm_result = id804_write(dev_addr, target, data);
-            cli_print_id804_comm_result(comm_result, dev_addr, target, data);
-
-            dev_addr = ID804_DEV_ADDR_DUMMY;
-            target = 0xF1U;
-            data = 0xFFFU;
-            comm_result = id804_write(dev_addr, target, data);
-            cli_print_id804_comm_result(comm_result, dev_addr, target, data);
-
-            dev_addr = ID804_DEV_ADDR_DUMMY;
-            target = 0x0FU;
-            data = 0xBA3U;
-            comm_result = id804_write(dev_addr, target, data);
-            cli_print_id804_comm_result(comm_result, dev_addr, target, data);
-
-            dev_addr = ID804_DEV_ADDR_DUMMY;
-            target = 0xE0U;
-            data = 0x804U;
-            comm_result = id804_write(dev_addr, target, data);
-            cli_print_id804_comm_result(comm_result, dev_addr, target, data);
-
-            dev_addr = ID804_DEV_ADDR_DUMMY;
-            target = 0x20U;
-            data = 0xFFFU;
-            comm_result = id804_write(dev_addr, target, data);
-            cli_print_id804_comm_result(comm_result, dev_addr, target, data);
-
-            dev_addr = ID804_DEV_ADDR_DUMMY;
-            target = 0x21U;
-            data = 0xFFFU;
-            comm_result = id804_write(dev_addr, target, data);
-            cli_print_id804_comm_result(comm_result, dev_addr, target, data);
+            id804_test_driver_r();
             break;
         }
         case CLI_CMD_ID804_TEST_DRIVER_G:
         {
-            id804_boot_i2c();
-            drv_uart_printf("\r\n    ID804 boot with \"SINGLE I2C\" executed.");
-
-            drv_gpio_id804_vled(ID804_VLED_OFF);
-            drv_uart_printf("\r\n    ID804 VLED turned OFF.");
-
-            uint16_t dev_addr = ID804_DEV_ADDR_DUMMY;
-            uint16_t target = 0xE0U;
-            uint64_t data = 0x800U;
-            comm_result = id804_write(dev_addr, target, data);
-            cli_print_id804_comm_result(comm_result, dev_addr, target, data);
-
-            dev_addr = ID804_DEV_ADDR_DUMMY;
-            target = 0xE3U;
-            data = 0xA5AU;
-            comm_result = id804_write(dev_addr, target, data);
-            cli_print_id804_comm_result(comm_result, dev_addr, target, data);
-
-            dev_addr = ID804_DEV_ADDR_DUMMY;
-            target = 0xF2U;
-            data = 0xFFFU;
-            comm_result = id804_write(dev_addr, target, data);
-            cli_print_id804_comm_result(comm_result, dev_addr, target, data);
-
-            dev_addr = ID804_DEV_ADDR_DUMMY;
-            target = 0x0FU;
-            data = 0xBA3U;
-            comm_result = id804_write(dev_addr, target, data);
-            cli_print_id804_comm_result(comm_result, dev_addr, target, data);
-
-            dev_addr = ID804_DEV_ADDR_DUMMY;
-            target = 0xE0U;
-            data = 0x802U;
-            comm_result = id804_write(dev_addr, target, data);
-            cli_print_id804_comm_result(comm_result, dev_addr, target, data);
-
-            dev_addr = ID804_DEV_ADDR_DUMMY;
-            target = 0x20U;
-            data = 0xFFFU;
-            comm_result = id804_write(dev_addr, target, data);
-            cli_print_id804_comm_result(comm_result, dev_addr, target, data);
-
-            dev_addr = ID804_DEV_ADDR_DUMMY;
-            target = 0x21U;
-            data = 0xFFFU;
-            comm_result = id804_write(dev_addr, target, data);
-            cli_print_id804_comm_result(comm_result, dev_addr, target, data);
+            id804_test_driver_g();
             break;
         }
         case CLI_CMD_ID804_TEST_DRIVER_B:
         {
-            id804_boot_i2c();
-            drv_uart_printf("\r\n    ID804 boot with \"SINGLE I2C\" executed.");
-
-            drv_gpio_id804_vled(ID804_VLED_OFF);
-            drv_uart_printf("\r\n    ID804 VLED turned OFF.");
-
-            uint16_t dev_addr = ID804_DEV_ADDR_DUMMY;
-            uint16_t target = 0xE0U;
-            uint64_t data = 0x800U;
-            comm_result = id804_write(dev_addr, target, data);
-            cli_print_id804_comm_result(comm_result, dev_addr, target, data);
-
-            dev_addr = ID804_DEV_ADDR_DUMMY;
-            target = 0xE3U;
-            data = 0xA5AU;
-            comm_result = id804_write(dev_addr, target, data);
-            cli_print_id804_comm_result(comm_result, dev_addr, target, data);
-
-            dev_addr = ID804_DEV_ADDR_DUMMY;
-            target = 0xF3U;
-            data = 0xFFFU;
-            comm_result = id804_write(dev_addr, target, data);
-            cli_print_id804_comm_result(comm_result, dev_addr, target, data);
-
-            dev_addr = ID804_DEV_ADDR_DUMMY;
-            target = 0x0FU;
-            data = 0xBA3U;
-            comm_result = id804_write(dev_addr, target, data);
-            cli_print_id804_comm_result(comm_result, dev_addr, target, data);
-
-            dev_addr = ID804_DEV_ADDR_DUMMY;
-            target = 0xE0U;
-            data = 0x801U;
-            comm_result = id804_write(dev_addr, target, data);
-            cli_print_id804_comm_result(comm_result, dev_addr, target, data);
-
-            dev_addr = ID804_DEV_ADDR_DUMMY;
-            target = 0x20U;
-            data = 0xFFFU;
-            comm_result = id804_write(dev_addr, target, data);
-            cli_print_id804_comm_result(comm_result, dev_addr, target, data);
-
-            dev_addr = ID804_DEV_ADDR_DUMMY;
-            target = 0x21U;
-            data = 0xFFFU;
-            comm_result = id804_write(dev_addr, target, data);
-            cli_print_id804_comm_result(comm_result, dev_addr, target, data);
+            id804_test_driver_b();
             break;
         }
         case CLI_CMD_ID804_TEST_DEEPSLEEP:
         {
-            id804_boot_me();
-            drv_uart_printf("\r\n    ID804 boot with \"SINGLE MCU\" executed.");
-
-            uint64_t dummy = 0U;
-            comm_result = id804_read(1U, ID804_CMD_INITBIDIR, &dummy);
-            cli_print_id804_comm_result(comm_result, 1U, ID804_CMD_INITBIDIR, dummy);
-
-            comm_result = id804_write(0U, ID804_CMD_GODEEPSLEEP, 0U);
-            cli_print_id804_comm_result(comm_result, 0U, ID804_CMD_GODEEPSLEEP, 0U);
+            id804_test_deepsleep();
             break;
         }
         case CLI_CMD_ID804_TEST_SLEEP:
         {
-            id804_boot_me();
-            drv_uart_printf("\r\n    ID804 boot with \"SINGLE MCU\" executed.");
-
-            uint64_t dummy = 0U;
-            comm_result = id804_read(1U, ID804_CMD_INITBIDIR, &dummy);
-            cli_print_id804_comm_result(comm_result, 1U, ID804_CMD_INITBIDIR, dummy);
-
-            comm_result = id804_write(0U, ID804_CMD_GOSLEEP, 0U);
-            cli_print_id804_comm_result(comm_result, 0U, ID804_CMD_GOSLEEP, 0U);
+            id804_test_sleep();
             break;
         }
         case CLI_CMD_ID804_TEST_ACTIVE:
         {
-            id804_boot_me();
-            drv_uart_printf("\r\n    ID804 boot with \"SINGLE MCU\" executed.");
-
-            uint64_t dummy = 0U;
-            comm_result = id804_read(1U, ID804_CMD_INITBIDIR, &dummy);
-            cli_print_id804_comm_result(comm_result, 1U, ID804_CMD_INITBIDIR, dummy);
-
-            comm_result = id804_write(0U, ID804_CMD_GOACTIVE, 0U);
-            cli_print_id804_comm_result(comm_result, 0U, ID804_CMD_GOACTIVE, 0U);
+            id804_test_active();
             break;
         }
         case CLI_CMD_ID804_TEST_POR:
         {
-            id804_boot_me();
-            drv_uart_printf("\r\n    ID804 boot with \"SINGLE MCU\" executed.");
-            drv_uart_printf("\r\n    Repeat \"id804_initbidir 1\" while response is received.");
+            id804_test_por();
             break;
         }
         case CLI_CMD_ID804_TEST_PROTOCOL_1P8_MHZ:
         {
-            drv_spi_clock_speed_change(BAUDRATE_1P8MHz);
-            drv_uart_printf("\r\n    ID804 Change SPI clock speed to 1.8MHz.");
-
-            id804_boot_me();
-            drv_uart_printf("\r\n    ID804 boot with \"SINGLE MCU\" executed.");
-
-            uint64_t dummy = 0U;
-            comm_result = id804_read(1U, ID804_CMD_INITBIDIR, &dummy);
-            cli_print_id804_comm_result(comm_result, 1U, ID804_CMD_INITBIDIR, dummy);
-
-            uint16_t dev_addr = 1U;
-            uint16_t target = 0x41U;
-            uint64_t data = 0x00U;
-            comm_result = id804_read(dev_addr, target, &data);
-            cli_print_id804_comm_result(comm_result, dev_addr, target, data);
-            drv_uart_printf("\r\n    [ID804] PROTOCOL MCU 1.8MHz Result: ");
-            for (uint16_t i = 0; i < 6; ++i)
-            {
-                drv_uart_printf("%02X ", (uint8_t)(data >> (40 - i * 8)) & 0xFFU);
-            }
-            drv_spi_clock_speed_change(BAUDRATE_2P0MHz);
+            id804_test_protocol_1p8_mhz();
             break;
         }
         case CLI_CMD_ID804_TEST_PROTOCOL_2P0_MHZ:
         {
-            drv_spi_clock_speed_change(BAUDRATE_2P0MHz);
-            drv_uart_printf("\r\n    ID804 Change SPI clock speed to 2.0MHz.");
-
-            id804_boot_me();
-            drv_uart_printf("\r\n    ID804 boot with \"SINGLE MCU\" executed.");
-
-            uint64_t dummy = 0U;
-            comm_result = id804_read(1U, ID804_CMD_INITBIDIR, &dummy);
-            cli_print_id804_comm_result(comm_result, 1U, ID804_CMD_INITBIDIR, dummy);
-
-            uint16_t dev_addr = 1U;
-            uint16_t target = 0x41U;
-            uint64_t data = 0x00U;
-            comm_result = id804_read(dev_addr, target, &data);
-            cli_print_id804_comm_result(comm_result, dev_addr, target, data);
-            drv_uart_printf("\r\n    [ID804] PROTOCOL MCU 2.0MHz Result: ");
-            for (uint16_t i = 0; i < 6; ++i)
-            {
-                drv_uart_printf("%02X ", (uint8_t)(data >> (40 - i * 8)) & 0xFFU);
-            }
-            drv_spi_clock_speed_change(BAUDRATE_2P0MHz);
+            id804_test_protocol_2p0_mhz();
             break;
         }
         case CLI_CMD_ID804_TEST_PROTOCOL_2P2_MHZ:
         {
-            drv_spi_clock_speed_change(BAUDRATE_2P2MHz);
-            drv_uart_printf("\r\n    ID804 Change SPI clock speed to 2.2MHz.");
-
-            id804_boot_me();
-            drv_uart_printf("\r\n    ID804 boot with \"SINGLE MCU\" executed.");
-
-            uint64_t dummy = 0U;
-            comm_result = id804_read(1U, ID804_CMD_INITBIDIR, &dummy);
-            cli_print_id804_comm_result(comm_result, 1U, ID804_CMD_INITBIDIR, dummy);
-
-            uint16_t dev_addr = 1U;
-            uint16_t target = 0x41U;
-            uint64_t data = 0x00U;
-            comm_result = id804_read(dev_addr, target, &data);
-            cli_print_id804_comm_result(comm_result, dev_addr, target, data);
-            drv_uart_printf("\r\n    [ID804] PROTOCOL MCU 2.2MHz Result: ");
-            for (uint16_t i = 0; i < 6; ++i)
-            {
-                drv_uart_printf("%02X ", (uint8_t)(data >> (40 - i * 8)) & 0xFFU);
-            }
-            drv_spi_clock_speed_change(BAUDRATE_2P0MHz);
+            id804_test_protocol_2p2_mhz();
             break;
         }
         case CLI_CMD_ID804_TEST_PROTOCOL_CAN:
         {
-            id804_boot_can(ID804_COMM_FORWARD);
-            drv_uart_printf("\r\n    ID804 boot with \"FORWARD CAN\" executed.");
-
-            uint64_t dummy = 0U;
-            comm_result = id804_read(1U, ID804_CMD_INITBIDIR, &dummy);
-            cli_print_id804_comm_result(comm_result, 1U, ID804_CMD_INITBIDIR, dummy);
-
-            uint16_t dev_addr = 2U;
-            uint16_t target = 0x41U;
-            uint64_t data = 0x00U;
-            comm_result = id804_read(dev_addr, target, &data);
-            cli_print_id804_comm_result(comm_result, dev_addr, target, data);
-            drv_uart_printf("\r\n    [ID804] PROTOCOL CAN ID804 2nd Result: ");
-            for (uint16_t i = 0; i < 6; ++i)
-            {
-                drv_uart_printf("%02X ", (uint8_t)(data >> (40 - i * 8)) & 0xFFU);
-            }
-
-            dev_addr = 1U;
-            target = 0x41U;
-            data = 0x00U;
-            comm_result = id804_read(dev_addr, target, &data);
-            cli_print_id804_comm_result(comm_result, dev_addr, target, data);
-            drv_uart_printf("\r\n    [ID804] PROTOCOL CAN ID804 1st Result: ");
-            for (uint16_t i = 0; i < 6; ++i)
-            {
-                drv_uart_printf("%02X ", (uint8_t)(data >> (40 - i * 8)) & 0xFFU);
-            }
+            id804_test_protocol_can();
             break;
         }
         case CLI_CMD_ID804_TEST_PROTOCOL_LVDS:
         {
-            id804_boot_lvds(ID804_COMM_FORWARD);
-            drv_uart_printf("\r\n    ID804 boot with \"FORWARD LVDS\" executed.");
-
-            uint64_t dummy = 0U;
-            comm_result = id804_read(1U, ID804_CMD_INITBIDIR, &dummy);
-            cli_print_id804_comm_result(comm_result, 1U, ID804_CMD_INITBIDIR, dummy);
-
-            uint16_t dev_addr = 2U;
-            uint16_t target = 0x41U;
-            uint64_t data = 0x00U;
-            comm_result = id804_read(dev_addr, target, &data);
-            cli_print_id804_comm_result(comm_result, dev_addr, target, data);
-            drv_uart_printf("\r\n    [ID804] PROTOCOL LVDS ID804 2nd Result: ");
-            for (uint16_t i = 0; i < 6; ++i)
-            {
-                drv_uart_printf("%02X ", (uint8_t)(data >> (40 - i * 8)) & 0xFFU);
-            }
-
-            dev_addr = 1U;
-            target = 0x41U;
-            data = 0x00U;
-            comm_result = id804_read(dev_addr, target, &data);
-            cli_print_id804_comm_result(comm_result, dev_addr, target, data);
-            drv_uart_printf("\r\n    [ID804] PROTOCOL LVDS ID804 1st Result: ");
-            for (uint16_t i = 0; i < 6; ++i)
-            {
-                drv_uart_printf("%02X ", (uint8_t)(data >> (40 - i * 8)) & 0xFFU);
-            }
+            id804_test_protocol_lvds();
             break;
         }
         case CLI_CMD_ID804_TEST_VDD_OSC:
         {
-            id804_boot_i2c();
-            drv_gpio_buffer_output_disable();
-            drv_uart_printf("\r\n    ID804 boot with \"SINGLE I2C\" executed.");
-
-            uint16_t dev_addr = ID804_DEV_ADDR_DUMMY;
-            uint16_t target = 0xE0U;
-            uint64_t data = 0x800U;
-            comm_result = id804_write(dev_addr, target, data);
-            cli_print_id804_comm_result(comm_result, dev_addr, target, data);
-
-            dev_addr = ID804_DEV_ADDR_DUMMY;
-            target = 0xE0U;
-            data = 0x830U;
-            comm_result = id804_write(dev_addr, target, data);
-            cli_print_id804_comm_result(comm_result, dev_addr, target, data);
+            id804_test_vdd_osc();
             break;
         }
         case CLI_CMD_ID804_TEST_UVLO:
         {
-            id804_boot_i2c();
-            drv_uart_printf("\r\n    ID804 boot with \"SINGLE I2C\" executed.");
-
-            uint16_t dev_addr = ID804_DEV_ADDR_DUMMY;
-            uint16_t target = 0xE0U;
-            uint64_t data = 0x800U;
-            comm_result = id804_write(dev_addr, target, data);
-            cli_print_id804_comm_result(comm_result, dev_addr, target, data);
-
-            dev_addr = ID804_DEV_ADDR_DUMMY;
-            target = 0xE1U;
-            data = 0x001U;
-            comm_result = id804_write(dev_addr, target, data);
-            cli_print_id804_comm_result(comm_result, dev_addr, target, data);
+            id804_test_uvlo();
             break;
         }
         case CLI_CMD_ID804_TEST_R_OPEN:
+        {
+            id804_test_r_open();
+            break;
+        }
         case CLI_CMD_ID804_TEST_G_OPEN:
+        {
+            id804_test_g_open();
+            break;
+        }
         case CLI_CMD_ID804_TEST_B_OPEN:
         {
-            id804_boot_i2c();
-            drv_gpio_id804_vled(ID804_VLED_OFF);
-            drv_uart_printf("\r\n    ID804 boot with \"SINGLE I2C\" executed.");
-
-            uint16_t dev_addr = ID804_DEV_ADDR_DUMMY;
-            uint16_t target = 0xE0U;
-            uint64_t data = 0x800U;
-            comm_result = id804_write(dev_addr, target, data);
-            cli_print_id804_comm_result(comm_result, dev_addr, target, data);
-
-            dev_addr = ID804_DEV_ADDR_DUMMY;
-            target = 0xE1U;
-            if (gt_cli_request.last_command == CLI_CMD_ID804_TEST_R_OPEN)
-            {
-                data = 0x002U;
-            }
-            else if (gt_cli_request.last_command == CLI_CMD_ID804_TEST_G_OPEN)
-            {
-                data = 0x003U;
-            }
-            else if (gt_cli_request.last_command == CLI_CMD_ID804_TEST_B_OPEN)
-            {
-                data = 0x004U;
-            }
-            comm_result = id804_write(dev_addr, target, data);
-            cli_print_id804_comm_result(comm_result, dev_addr, target, data);
+            id804_test_b_open();
             break;
         }
         case CLI_CMD_ID804_TEST_R_SHORT:
+        {
+            id804_test_r_short();
+            break;
+        }
         case CLI_CMD_ID804_TEST_G_SHORT:
+        {
+            id804_test_g_short();
+            break;
+        }
         case CLI_CMD_ID804_TEST_B_SHORT:
         {
-            id804_boot_i2c();
-            drv_gpio_id804_vled(ID804_VLED_OFF);
-            drv_uart_printf("\r\n    ID804 boot with \"SINGLE I2C\" executed.");
-
-            uint16_t dev_addr = ID804_DEV_ADDR_DUMMY;
-            uint16_t target = 0xE0U;
-            uint64_t data = 0x800U;
-            comm_result = id804_write(dev_addr, target, data);
-            cli_print_id804_comm_result(comm_result, dev_addr, target, data);
-
-            dev_addr = ID804_DEV_ADDR_DUMMY;
-            target = 0xE1U;
-            if (gt_cli_request.last_command == CLI_CMD_ID804_TEST_R_SHORT)
-            {
-                data = 0x005U;
-            }
-            else if (gt_cli_request.last_command == CLI_CMD_ID804_TEST_G_SHORT)
-            {
-                data = 0x006U;
-            }
-            else if (gt_cli_request.last_command == CLI_CMD_ID804_TEST_B_SHORT)
-            {
-                data = 0x007U;
-            }
-            comm_result = id804_write(dev_addr, target, data);
-            cli_print_id804_comm_result(comm_result, dev_addr, target, data);
+            id804_test_b_short();
             break;
         }
         case CLI_CMD_ID804_TEST_SIO1_SE:
         {
-            id804_boot_test_sio1_se();
-
-            uint16_t dev_addr = ID804_DEV_ADDR_DUMMY;
-            uint16_t target = 0xE0U;
-            uint64_t data = 0x800U;
-            comm_result = id804_write(dev_addr, target, data);
-            cli_print_id804_comm_result(comm_result, dev_addr, target, data);
-
-            dev_addr = ID804_DEV_ADDR_DUMMY;
-            target = 0xE0U;
-            data = 0x880U;
-            comm_result = id804_write(dev_addr, target, data);
-            cli_print_id804_comm_result(comm_result, dev_addr, target, data);
-
-            dev_addr = ID804_DEV_ADDR_DUMMY;
-            target = 0xE0U;
-            data = 0x8b8U;
-            comm_result = id804_write(dev_addr, target, data);
-            cli_print_id804_comm_result(comm_result, dev_addr, target, data);
-
-            drv_gpio_id804_sio1_i2c(ID804_IO_DIS);
-            drv_gpio_id804_tm1_to_VDD();
+            id804_test_sio1_se();
             break;
         }
         case CLI_CMD_ID804_TEST_SIO2_SE:
         {
-            id804_boot_test_sio2_se();
-
-            uint16_t dev_addr = ID804_DEV_ADDR_DUMMY;
-            uint16_t target = 0xE0U;
-            uint64_t data = 0x800U;
-            comm_result = id804_write(dev_addr, target, data);
-            cli_print_id804_comm_result(comm_result, dev_addr, target, data);
-
-            dev_addr = ID804_DEV_ADDR_DUMMY;
-            target = 0xE0U;
-            data = 0x980U;
-            comm_result = id804_write(dev_addr, target, data);
-            cli_print_id804_comm_result(comm_result, dev_addr, target, data);
-
-            dev_addr = ID804_DEV_ADDR_DUMMY;
-            target = 0xE0U;
-            data = 0x9b8U;
-            comm_result = id804_write(dev_addr, target, data);
-            cli_print_id804_comm_result(comm_result, dev_addr, target, data);
-
-            drv_gpio_id804_sio1_i2c(ID804_IO_DIS);
-            drv_gpio_id804_tm1_to_VDD();
+            id804_test_sio2_se();
             break;
         }
         case CLI_CMD_ID804_TEST_SIO1_LVDS_PD_RES:
         case CLI_CMD_ID804_TEST_SIO1_LVDS_TX:
         {
-            id804_boot_test_sio1_lvds();
-
-            uint16_t dev_addr = ID804_DEV_ADDR_DUMMY;
-            uint16_t target = 0xE0U;
-            uint64_t data = 0x800U;
-            comm_result = id804_write(dev_addr, target, data);
-            cli_print_id804_comm_result(comm_result, dev_addr, target, data);
-
-            dev_addr = ID804_DEV_ADDR_DUMMY;
-            target = 0xE0U;
-            data = 0x840U;
-            comm_result = id804_write(dev_addr, target, data);
-            cli_print_id804_comm_result(comm_result, dev_addr, target, data);
-
-            dev_addr = ID804_DEV_ADDR_DUMMY;
-            target = 0xE0U;
-            data = 0x878U;
-            comm_result = id804_write(dev_addr, target, data);
-            cli_print_id804_comm_result(comm_result, dev_addr, target, data);
-
-            drv_gpio_id804_sio1_i2c(ID804_IO_DIS);
-            drv_gpio_id804_tm1_to_VDD();
+            id804_test_sio1_lvds();
             break;
         }
         case CLI_CMD_ID804_TEST_SIO2_LVDS_PD_RES:
         case CLI_CMD_ID804_TEST_SIO2_LVDS_TX:
         {
-            id804_boot_test_sio2_lvds();
-
-            uint16_t dev_addr = ID804_DEV_ADDR_DUMMY;
-            uint16_t target = 0xE0U;
-            uint64_t data = 0x800U;
-            comm_result = id804_write(dev_addr, target, data);
-            cli_print_id804_comm_result(comm_result, dev_addr, target, data);
-
-            dev_addr = ID804_DEV_ADDR_DUMMY;
-            target = 0xE0U;
-            data = 0x940U;
-            comm_result = id804_write(dev_addr, target, data);
-            cli_print_id804_comm_result(comm_result, dev_addr, target, data);
-
-            dev_addr = ID804_DEV_ADDR_DUMMY;
-            target = 0xE0U;
-            data = 0x978U;
-            comm_result = id804_write(dev_addr, target, data);
-            cli_print_id804_comm_result(comm_result, dev_addr, target, data);
-
-            drv_gpio_id804_sio1_i2c(ID804_IO_DIS);
-            drv_gpio_id804_tm1_to_VDD();
+            id804_test_sio2_lvds();
             break;
         }
         case CLI_CMD_HELP:
