@@ -92,8 +92,8 @@ extern void drv_id601_make_mutex(void);
 extern bool drv_id601_set_daisy_length(uint16_t daisy_length);
 extern uint16_t drv_id601_get_daisy_length(void);
 
-extern bool drv_id601_set_ch_size(uint16_t ch_size);
-extern uint16_t drv_id601_get_ch_size(void);
+extern bool drv_id601_set_led_num(uint16_t led_num);
+extern uint16_t drv_id601_get_led_num(void);
 
 extern bool drv_id601_set_led_per_ch(uint16_t led_per_ch);
 extern uint16_t drv_id601_get_led_per_ch(void);
@@ -180,8 +180,7 @@ extern bool id601_init_after_efuse_mode(void);
 extern bool id601_set_analog_test_mode(void);
 extern bool id601_set_fll_test_mode(void);
 extern bool id601_set_trim_efuse_mode(void);
-extern bool id601_set_dimming_type1_mode(void);
-extern bool id601_set_dimming_type2_mode(void);
+extern bool id601_set_dimming_mode(void);
 /* USER CODE END EFP */
 
 #ifdef __cplusplus

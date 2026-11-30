@@ -314,7 +314,6 @@ static bool gb_id601_efuse_burn;
 
 /* Private user code ---------------------------------------------------------*/
 /* USER CODE BEGIN 0 */
-
 void id601_set_efuse_burn_enable(bool enable)
 {
     drv_uart_printf(LOG_LV_INFO, "\r\n    [TRIM] %s: EFUSE burn %s", __func__, enable ? "enabled" : "disabled");
@@ -2101,8 +2100,6 @@ static bool trim_step_prepare_efuse(thread_data_t *td)
     USER_ASSERT(NULL != td->func);
     USER_ASSERT(0U != td->tout);
 
-    LL_GPIO_SetOutputPin(DEBUG2_GPIO_Port, DEBUG2_Pin);
-
     if (false == id601_trim_save_search_registers())
     {
         drv_uart_printf(LOG_LV_ERROR, "\r\n    [TRIM] %s: Failed to save mirror registers", __func__);
@@ -2154,6 +2151,25 @@ static bool trim_step_end_efuse(thread_data_t *td)
     USER_ASSERT(NULL != td);
     USER_ASSERT(NULL != td->func);
     USER_ASSERT(0U != td->tout);
+
+    uint16_t try_cnt = 1U;
+
+    while (1)
+    {
+        uint16_t _r3D = 0U;
+        if (!id601_read_register(ID601_REGISTER_BANK_GENERAL, 1U, ID601_ADDR_GENERAL_OTP_RD_PROG, drv_id601_get_crc_func(), &_r3D))
+        {
+            return trim_error_handler(td);
+        }
+        const bool done = (1U == id601_get_field(_r3D, ID601_OTP_RD_PROG_OTP_PG_DONE_Msk, ID601_OTP_RD_PROG_OTP_PG_DONE_Pos));
+        drv_uart_printf(LOG_LV_INFO, "\r\n    [TRIM] [PG: %s] (_r3D: 0x%03X, try: %u)", done ? "DONE" : "NOT YET", _r3D, try_cnt);
+        osDelay(500U);
+        if (done)
+        {
+            break;
+        }
+        ++try_cnt;
+    }
 
     drv_gpio_id601_vcc(ID601_VCC_OFF); // should check time for VDD ramp-down (5.5V -> 0V)
     td->step = TRIM_STEP_PWR_REBOOT;
@@ -2261,8 +2277,6 @@ static bool trim_step_pwr_off(thread_data_t *td)
     USER_ASSERT(NULL != td->func);
     USER_ASSERT(0U != td->tout);
 
-    LL_GPIO_ResetOutputPin(DEBUG2_GPIO_Port, DEBUG2_Pin);
-
     drv_gpio_clear_id601();
 
     drv_uart_printf(LOG_LV_INFO, "\r\n    [TRIM] Power Off");
@@ -2282,6 +2296,8 @@ void id601_trim_clear_parameters(thread_data_t *td)
     USER_ASSERT(NULL != td);
 
     drv_gpio_clear_id601();
+    drv_tim_vsync_stop();
+    drv_tim_test_vsync_stop();
 
     for (uint16_t i = 0U; i < ID601_ADDR_MIRROR_MAX_COUNT; ++i)
     {

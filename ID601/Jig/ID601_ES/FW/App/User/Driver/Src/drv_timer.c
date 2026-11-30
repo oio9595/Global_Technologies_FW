@@ -54,7 +54,7 @@ typedef void (*drv_tim_vsync_irq_task_func_t)(void);
 #define TIM5_CAPTURE_SIZE               (256U)
 #define TIM5_CAPTURE_TIMEOUT            (1000U)
 
-#define TIM3_FREQ                       (45000000UL) // 45MHz
+#define TIM3_FREQ                       (22500000UL) // 22.5MHz
 #define TIM8_FREQ                       (180000000UL / 50U) // 3.6MHz
 
 #define VSYNC_HZ                        (60U)
@@ -105,7 +105,12 @@ static uint32_t gn_svsync_freq_color1;
 static uint32_t gn_svsync_freq_color2;
 static uint32_t gn_svsync_freq_color3;
 
-static drv_tim_vsync_irq_task_func_t drv_tim_vsync_irq_task_func = NULL;
+static uint32_t gn_svsync_ratio_color1;
+static uint32_t gn_svsync_ratio_color2;
+static uint32_t gn_svsync_ratio_color3;
+static uint32_t gn_svsync_ratio_sum;
+
+static drv_tim_vsync_irq_task_func_t gp_tim_vsync_irq_task_func = NULL;
 /* USER CODE END PV */
 
 /* Private function prototypes -----------------------------------------------*/
@@ -169,7 +174,12 @@ void drv_tim_init(void)
     gn_svsync_freq_color2 = SVSYNC_FREQ_COLOR2_DEFAULT;
     gn_svsync_freq_color3 = SVSYNC_FREQ_COLOR3_DEFAULT;
 
-    drv_tim_vsync_irq_task_func = drv_tim_vsync_irq_task_w_syncgen;
+    gn_svsync_ratio_color1 = SVSYNC_RATIO_COLOR1;
+    gn_svsync_ratio_color2 = SVSYNC_RATIO_COLOR2;
+    gn_svsync_ratio_color3 = SVSYNC_RATIO_COLOR3;
+    gn_svsync_ratio_sum = gn_svsync_ratio_color1 + gn_svsync_ratio_color2 + gn_svsync_ratio_color3;
+
+    gp_tim_vsync_irq_task_func = drv_tim_vsync_irq_task_w_syncgen;
 
     drv_uart_printf(LOG_LV_DEBUG, "\r\n    [MCU] Timer initialized successfully.");
 }
@@ -544,10 +554,20 @@ void drv_tim_vsync_start(void)
     if (1U == p_ld_control->ld_type)
     {
         gn_svsync_cycle = 3U;
+
+        gn_svsync_ratio_color1 = SVSYNC_RATIO_COLOR1; // R
+        gn_svsync_ratio_color2 = SVSYNC_RATIO_COLOR2; // G
+        gn_svsync_ratio_color3 = SVSYNC_RATIO_COLOR3; // B
+        gn_svsync_ratio_sum = gn_svsync_ratio_color1 + gn_svsync_ratio_color2 + gn_svsync_ratio_color3;
     }
     else
     {
         gn_svsync_cycle = 2U;
+
+        gn_svsync_ratio_color1 = SVSYNC_RATIO_COLOR1; // G
+        gn_svsync_ratio_color2 = SVSYNC_RATIO_COLOR2; // None
+        gn_svsync_ratio_color3 = SVSYNC_RATIO_COLOR3; // B
+        gn_svsync_ratio_sum = gn_svsync_ratio_color1 + gn_svsync_ratio_color3;
     }
     gn_svsync_size = p_ld_control->sv_no;
     if (1U == p_ld_control->syncmode)
@@ -559,17 +579,17 @@ void drv_tim_vsync_start(void)
         gn_svsync_vmask_ccr = 0U;
     }
 
-    gn_svsync_freq_color1 = (VSYNC_HZ * gn_svsync_size * SVSYNC_RATIO_SUM) / SVSYNC_RATIO_COLOR1;
-    gn_svsync_freq_color2 = (VSYNC_HZ * gn_svsync_size * SVSYNC_RATIO_SUM) / SVSYNC_RATIO_COLOR2;
-    gn_svsync_freq_color3 = (VSYNC_HZ * gn_svsync_size * SVSYNC_RATIO_SUM) / SVSYNC_RATIO_COLOR3;
+    gn_svsync_freq_color1 = (VSYNC_HZ * gn_svsync_size * gn_svsync_ratio_sum) / gn_svsync_ratio_color1;
+    gn_svsync_freq_color2 = (VSYNC_HZ * gn_svsync_size * gn_svsync_ratio_sum) / gn_svsync_ratio_color2;
+    gn_svsync_freq_color3 = (VSYNC_HZ * gn_svsync_size * gn_svsync_ratio_sum) / gn_svsync_ratio_color3;
 
     if (0U == p_ld_control->syncmode)
     {
-        drv_tim_vsync_irq_task_func = drv_tim_vsync_irq_task_w_syncgen;
+        gp_tim_vsync_irq_task_func = drv_tim_vsync_irq_task_w_syncgen;
     }
     else
     {
-        drv_tim_vsync_irq_task_func = drv_tim_vsync_irq_task_wo_syncgen;
+        gp_tim_vsync_irq_task_func = drv_tim_vsync_irq_task_wo_syncgen;
     }
 
     LL_TIM_SetCounter(TIM8, 0U);
@@ -607,7 +627,7 @@ void drv_tim_vsync_irq_handler(void)
 {
     if (true == LL_TIM_IsActiveFlag_UPDATE(TIM8))
     {
-        drv_tim_vsync_irq_task_func();
+        gp_tim_vsync_irq_task_func();
     }
 }
 /* USER CODE END 0 */

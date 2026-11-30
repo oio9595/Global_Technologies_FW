@@ -79,7 +79,7 @@ extern bool id601_get_ld_transfer_enabled(void);
 extern uint16_t id601_get_ld_size_max(void);
 
 extern uint16_t* id601_get_ld_buffer(void);
-extern void id601_set_ld_buffer(uint16_t daisy, uint16_t ch, uint16_t led, uint16_t value);
+extern void id601_set_ld_buffer(uint16_t daisy, uint16_t led, uint16_t ch, uint16_t value);
 
 extern void id601_vsync_dimming_task(void);
 /* USER CODE END EFP */

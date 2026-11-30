@@ -58,7 +58,7 @@ osThreadId_t ID601TestTaskHandle;
 const osThreadAttr_t ID601TestTask_attributes = {
   .name = "ID601TestTask",
   .stack_size = 1024 * 4,
-  .priority = (osPriority_t) osPriorityNormal,
+  .priority = (osPriority_t) osPriorityLow,
 };
 /* Definitions for CLITask */
 osThreadId_t CLITaskHandle;
@@ -805,7 +805,7 @@ static void MX_TIM3_Init(void)
   /* USER CODE BEGIN TIM3_Init 1 */
 
   /* USER CODE END TIM3_Init 1 */
-  TIM_InitStruct.Prescaler = 1;
+  TIM_InitStruct.Prescaler = 3;
   TIM_InitStruct.CounterMode = LL_TIM_COUNTERMODE_UP;
   TIM_InitStruct.Autoreload = 65535;
   TIM_InitStruct.ClockDivision = LL_TIM_CLOCKDIVISION_DIV1;
@@ -1430,8 +1430,8 @@ void StartCLITask(void *argument)
   /* Infinite loop */
   for(;;)
   {
-    osDelay(10U);
     cli_process();
+    osDelay(10U);
   }
   /* USER CODE END StartCLITask */
 }

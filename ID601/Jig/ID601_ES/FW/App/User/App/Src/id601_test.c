@@ -1036,9 +1036,9 @@ bool id601_manual_test_setup(uint16_t test_list, uint16_t option1, uint16_t opti
                 case 2U:
                 case 3U:
                 {
-                    if (false == id601_set_dimming_type1_mode())
+                    if (false == id601_set_dimming_mode())
                     {
-                        drv_uart_printf(LOG_LV_ERROR, "\r\n    [ID601] %s: ID601 Set Dimming Type1 Mode Failed", __func__);
+                        drv_uart_printf(LOG_LV_ERROR, "\r\n    [ID601] %s: ID601 Set Dimming Mode Failed", __func__);
                         return false;
                     }
 
@@ -1057,11 +1057,11 @@ bool id601_manual_test_setup(uint16_t test_list, uint16_t option1, uint16_t opti
                         }
                     }
 
-                    for (uint16_t ch = 0U; ch < 12U; ++ch)
+                    for (uint16_t led = 0U; led < 12U; ++led)
                     {
-                        id601_set_ld_buffer(0U, ch, 0U, 16383U);
-                        id601_set_ld_buffer(0U, ch, 1U, 16383U);
-                        id601_set_ld_buffer(0U, ch, 2U, 16383U);
+                        id601_set_ld_buffer(0U, led, 0U, 16383U);
+                        id601_set_ld_buffer(0U, led, 1U, 16383U);
+                        id601_set_ld_buffer(0U, led, 2U, 16383U);
                     }
                     drv_uart_printf(LOG_LV_INFO, "\r\n    [ID601] LD Buffer: All Channels Set To Max");
 
@@ -1071,9 +1071,9 @@ bool id601_manual_test_setup(uint16_t test_list, uint16_t option1, uint16_t opti
                 }
                 case 4U:
                 {
-                    if (false == id601_set_dimming_type1_mode())
+                    if (false == id601_set_dimming_mode())
                     {
-                        drv_uart_printf(LOG_LV_ERROR, "\r\n    [ID601] %s: ID601 Set Dimming Type1 Mode Failed", __func__);
+                        drv_uart_printf(LOG_LV_ERROR, "\r\n    [ID601] %s: ID601 Set Dimming Mode Failed", __func__);
                         return false;
                     }
 
@@ -1093,11 +1093,11 @@ bool id601_manual_test_setup(uint16_t test_list, uint16_t option1, uint16_t opti
                         }
                     }
 
-                    for (uint16_t ch = 0U; ch < 12U; ++ch)
+                    for (uint16_t led = 0U; led < 12U; ++led)
                     {
-                        id601_set_ld_buffer(0U, ch, 0U, 16383U);
-                        id601_set_ld_buffer(0U, ch, 1U, 16383U);
-                        id601_set_ld_buffer(0U, ch, 2U, 16383U);
+                        id601_set_ld_buffer(0U, led, 0U, 16383U);
+                        id601_set_ld_buffer(0U, led, 1U, 16383U);
+                        id601_set_ld_buffer(0U, led, 2U, 16383U);
                     }
                     drv_uart_printf(LOG_LV_INFO, "\r\n    [ID601] LD Buffer: All Channels Set To Max");
 
@@ -1152,9 +1152,9 @@ bool id601_manual_test_setup(uint16_t test_list, uint16_t option1, uint16_t opti
                         return false;
                     }
 
-                    if (false == id601_set_dimming_type1_mode())
+                    if (false == id601_set_dimming_mode())
                     {
-                        drv_uart_printf(LOG_LV_ERROR, "\r\n    [ID601] %s: ID601 Set Dimming Type1 Mode Failed", __func__);
+                        drv_uart_printf(LOG_LV_ERROR, "\r\n    [ID601] %s: ID601 Set Dimming Mode Failed", __func__);
                         return false;
                     }
 
@@ -1176,11 +1176,11 @@ bool id601_manual_test_setup(uint16_t test_list, uint16_t option1, uint16_t opti
                         }
                     }
 
-                    for (uint16_t ch = 0U; ch < 12U; ++ch)
+                    for (uint16_t led = 0U; led < 12U; ++led)
                     {
-                        id601_set_ld_buffer(0U, ch, 0U, 16383U);
-                        id601_set_ld_buffer(0U, ch, 1U, 16383U);
-                        id601_set_ld_buffer(0U, ch, 2U, 16383U);
+                        id601_set_ld_buffer(0U, led, 0U, 16383U);
+                        id601_set_ld_buffer(0U, led, 1U, 16383U);
+                        id601_set_ld_buffer(0U, led, 2U, 16383U);
                     }
                     drv_uart_printf(LOG_LV_INFO, "\r\n    [ID601] LD Buffer: All Channels Set To Max");
 
@@ -1228,9 +1228,9 @@ bool id601_manual_test_setup(uint16_t test_list, uint16_t option1, uint16_t opti
                 case 2U:
                 case 3U:
                 {
-                    if (false == id601_set_dimming_type1_mode())
+                    if (false == id601_set_dimming_mode())
                     {
-                        drv_uart_printf(LOG_LV_ERROR, "\r\n    [ID601] %s: ID601 Dimming Type1 Mode Failed", __func__);
+                        drv_uart_printf(LOG_LV_ERROR, "\r\n    [ID601] %s: ID601 Dimming Mode Failed", __func__);
                         return false;
                     }
 
@@ -1251,11 +1251,11 @@ bool id601_manual_test_setup(uint16_t test_list, uint16_t option1, uint16_t opti
                         }
                     }
 
-                    for (uint16_t ch = 0U; ch < 12U; ++ch)
+                    for (uint16_t led = 0U; led < 12U; ++led)
                     {
-                        id601_set_ld_buffer(0U, ch, 0U, 16383U);
-                        id601_set_ld_buffer(0U, ch, 1U, 16383U);
-                        id601_set_ld_buffer(0U, ch, 2U, 16383U);
+                        id601_set_ld_buffer(0U, led, 0U, 16383U);
+                        id601_set_ld_buffer(0U, led, 1U, 16383U);
+                        id601_set_ld_buffer(0U, led, 2U, 16383U);
                     }
                     drv_uart_printf(LOG_LV_INFO, "\r\n    [ID601] LD Buffer: All Channels Set To Max");
 
@@ -1265,9 +1265,9 @@ bool id601_manual_test_setup(uint16_t test_list, uint16_t option1, uint16_t opti
                 }
                 case 4U:
                 {
-                    if (false == id601_set_dimming_type1_mode())
+                    if (false == id601_set_dimming_mode())
                     {
-                        drv_uart_printf(LOG_LV_ERROR, "\r\n    [ID601] %s: ID601 Dimming Type1 Mode Failed", __func__);
+                        drv_uart_printf(LOG_LV_ERROR, "\r\n    [ID601] %s: ID601 Dimming Mode Failed", __func__);
                         return false;
                     }
 
@@ -1288,11 +1288,11 @@ bool id601_manual_test_setup(uint16_t test_list, uint16_t option1, uint16_t opti
                         }
                     }
 
-                    for (uint16_t ch = 0U; ch < 12U; ++ch)
+                    for (uint16_t led = 0U; led < 12U; ++led)
                     {
-                        id601_set_ld_buffer(0U, ch, 0U, 16383U);
-                        id601_set_ld_buffer(0U, ch, 1U, 16383U);
-                        id601_set_ld_buffer(0U, ch, 2U, 16383U);
+                        id601_set_ld_buffer(0U, led, 0U, 16383U);
+                        id601_set_ld_buffer(0U, led, 1U, 16383U);
+                        id601_set_ld_buffer(0U, led, 2U, 16383U);
                     }
                     drv_uart_printf(LOG_LV_INFO, "\r\n    [ID601] LD Buffer: All Channels Set To Max");
 
@@ -1332,11 +1332,11 @@ bool id601_manual_test_setup(uint16_t test_list, uint16_t option1, uint16_t opti
                 }
             }
 
-            for (uint16_t ch = 0U; ch < 12U; ++ch)
+            for (uint16_t led = 0U; led < 12U; ++led)
             {
-                id601_set_ld_buffer(0U, ch, 0U, 16383U);
-                id601_set_ld_buffer(0U, ch, 1U, 16383U);
-                id601_set_ld_buffer(0U, ch, 2U, 16383U);
+                id601_set_ld_buffer(0U, led, 0U, 16383U);
+                id601_set_ld_buffer(0U, led, 1U, 16383U);
+                id601_set_ld_buffer(0U, led, 2U, 16383U);
             }
             drv_uart_printf(LOG_LV_INFO, "\r\n    [ID601] LD Buffer: All Channels Set To Max");
 
@@ -1462,7 +1462,6 @@ static bool test_step_setup_by_list(thread_data_t *td)
         case TEST_LIST_IDDS1:
         case TEST_LIST_IDDD1:
         {
-            LL_GPIO_SetOutputPin(DEBUG1_GPIO_Port, DEBUG1_Pin);
             ads114s08_set_input_mux(ADS_DEV_1, ADS_DEV1_AIN02_ID601_ICC_P, ADS_DEV1_AIN03_ID601_ICC_N);
             td->step = TEST_STEP_START_MEASURE;
             td->tout = T_STABLE_MS;

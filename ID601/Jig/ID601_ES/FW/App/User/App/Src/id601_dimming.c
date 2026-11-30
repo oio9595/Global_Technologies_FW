@@ -47,7 +47,7 @@
 
 /* Private variables ---------------------------------------------------------*/
 /* USER CODE BEGIN PV */
-static uint16_t gn_id601_ld_buffer[ID601_DAISY_LENGTH_MAX][ID601_CH_SIZE_MAX][ID601_LED_PER_CH_MAX];
+static uint16_t gn_id601_ld_buffer[ID601_DAISY_LENGTH_MAX][ID601_LED_NUM_MAX][ID601_LED_PER_CH_MAX];
 static bool gb_id601_fault_read_enabled;
 static bool gb_id601_ld_transfer_enabled;
 
@@ -76,8 +76,16 @@ void id601_config_ld_control(id601_ld_control_reg_t const* p_config)
     {
         return;
     }
-
     gt_id601_ld_control = *p_config;
+    drv_uart_printf(LOG_LV_INFO, "\r\n    +------- ID601 LD Config -------+");
+    drv_uart_printf(LOG_LV_INFO, "\r\n    | SV_NO       : %15u |", (unsigned)gt_id601_ld_control.sv_no);
+    drv_uart_printf(LOG_LV_INFO, "\r\n    | LD_TYPE     : %15u |", (unsigned)gt_id601_ld_control.ld_type);
+    drv_uart_printf(LOG_LV_INFO, "\r\n    | DELAY_CH_EN : %15u |", (unsigned)gt_id601_ld_control.delay_ch_en);
+    drv_uart_printf(LOG_LV_INFO, "\r\n    | SYNCMODE    : %15u |", (unsigned)gt_id601_ld_control.syncmode);
+    drv_uart_printf(LOG_LV_INFO, "\r\n    | PWM_RES     : %15u |", (unsigned)gt_id601_ld_control.pwm_res);
+    drv_uart_printf(LOG_LV_INFO, "\r\n    | LD_DIR      : %15u |", (unsigned)gt_id601_ld_control.ld_dir);
+    drv_uart_printf(LOG_LV_INFO, "\r\n    | LD_MODE     : %15u |", (unsigned)gt_id601_ld_control.ld_mode);
+    drv_uart_printf(LOG_LV_INFO, "\r\n    +-------------------------------+");
 }
 id601_ld_control_reg_t* id601_get_ld_control(void)
 {
@@ -119,9 +127,9 @@ uint16_t* id601_get_ld_buffer(void)
 {
     return &gn_id601_ld_buffer[0][0][0];
 }
-void id601_set_ld_buffer(uint16_t daisy, uint16_t ch, uint16_t led, uint16_t value)
+void id601_set_ld_buffer(uint16_t daisy, uint16_t led, uint16_t ch, uint16_t value)
 {
-    gn_id601_ld_buffer[daisy][ch][led] = value;
+    gn_id601_ld_buffer[daisy][led][ch] = value;
 }
 
 void id601_vsync_dimming_task(void)

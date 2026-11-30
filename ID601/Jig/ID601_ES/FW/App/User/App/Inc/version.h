@@ -18,7 +18,7 @@ extern "C" {
 #define FW_VER_MAJOR    1
 
 // Increment when adding backward-compatible features. Reset BUILD to 0.
-#define FW_VER_MINOR    1
+#define FW_VER_MINOR    2
 
 // Increment for bug fixes or minor improvements released to users. Keep unchanged during debugging.
 #define FW_VER_BUILD    0

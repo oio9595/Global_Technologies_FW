@@ -73,6 +73,9 @@ typedef enum tag_CLI_CMD_LIST
     CLI_CMD_LD_CONFIG_FAULT_READ_ENABLE,
     CLI_CMD_LD_CONFIG_LD_TRANS_ENABLE,
     CLI_CMD_LD_CONFIG_PWM_RES,
+    CLI_CMD_LD_CONFIG_SV_NO,
+    CLI_CMD_LD_CONFIG_SYNC_MODE,
+    CLI_CMD_LD_CONFIG_LD_TYPE,
 
     CLI_CMD_MAX
 } cli_cmd_list_t;
@@ -260,7 +263,7 @@ static const cli_cmd_entry_t gt_cli_command[] =
         CLI_CMD_ID601_MODE,
         "id601_mode",
         "id601_mode <mode>"
-        "\r\n    0/omitted=list, 1=Analog Test, 2=FLL Test, 3=Dimming Type1, 4=Dimming Type2"
+        "\r\n    0/omitted=list, 1=Analog Test, 2=FLL Test, 3=Dimming"
     },
     {
         CLI_CMD_ID601_EFUSE,
@@ -304,6 +307,30 @@ static const cli_cmd_entry_t gt_cli_command[] =
         "\r\n    Configure the PWM resolution for the LD buffer"
         "\r\n    Possible when ID601 is not initiated"
         "\r\n    0/omitted=list, 1=12bit, 2=14bit"
+    },
+    {
+        CLI_CMD_LD_CONFIG_SV_NO,
+        "ld_config_sv_no",
+        "ld_config_sv_no <no>"
+        "\r\n    Configure the SV No for LD CONTROL"
+        "\r\n    Possible when ID601 is not initiated"
+        "\r\n    0/omitted=list"
+    },
+    {
+        CLI_CMD_LD_CONFIG_SYNC_MODE,
+        "ld_config_syncmode",
+        "ld_config_syncmode <mode>"
+        "\r\n    Configure the SYNCMODE for LD CONTROL"
+        "\r\n    Possible when ID601 is not initiated"
+        "\r\n    0/omitted=list, 1: Command, 2: SVI"
+    },
+    {
+        CLI_CMD_LD_CONFIG_LD_TYPE,
+        "ld_config_ld_type",
+        "ld_config_ld_type <type>"
+        "\r\n    Configure the LD_TYPE for LD CONTROL"
+        "\r\n    Possible when ID601 is not initiated"
+        "\r\n    0/omitted=list, 1: R+GB, 2: RGB"
     }
 };
 
@@ -421,6 +448,8 @@ void cli_init(void)
 {
     gt_cli_request = (cli_request_t){ CLI_CMD_NONE, 0U, 0U, 0U, 0U, 0U };
     cli_print_banner();
+
+    id601_set_efuse_burn_enable(true);
 }
 
 /**
@@ -1285,12 +1314,11 @@ static inline void cli_cmd_function_id601_mode(void)
     const uint32_t mode = gt_cli_request.val_1;
 
     typedef bool (*id601_mode_func_t)(void);
-    const id601_mode_func_t init_funcs[4] =
+    const id601_mode_func_t init_funcs[3] =
     {
         id601_set_analog_test_mode,
         id601_set_fll_test_mode,
-        id601_set_dimming_type1_mode,
-        id601_set_dimming_type2_mode,
+        id601_set_dimming_mode,
     };
 
     if (0U == mode)
@@ -1304,7 +1332,6 @@ static inline void cli_cmd_function_id601_mode(void)
             case 1U:
             case 2U:
             case 3U:
-            case 4U:
             {
                 if (true == init_funcs[mode - 1U]())
                 {
@@ -1357,25 +1384,25 @@ static inline void cli_cmd_function_id601_crc(void)
 static inline void cli_cmd_function_ld_buff(void)
 {
     const uint32_t daisy = gt_cli_request.val_1;
-    const uint32_t ch = gt_cli_request.val_2;
-    const uint32_t led = gt_cli_request.val_3;
+    const uint32_t led = gt_cli_request.val_2;
+    const uint32_t ch = gt_cli_request.val_3;
     const uint32_t value = gt_cli_request.val_4;
 
     const uint16_t daisy_length = drv_id601_get_daisy_length();
-    const uint16_t ch_size = drv_id601_get_ch_size();
+    const uint16_t led_num = drv_id601_get_led_num();
     const uint16_t led_per_ch = drv_id601_get_led_per_ch();
     const uint16_t ld_size_max = id601_get_ld_size_max();
 
     bool all_daisy = (0U == daisy);
-    bool all_ch = (0U == ch);
     bool all_led = (0U == led);
+    bool all_ch = (0U == ch);
 
     if (0U == gn_cli_argument_count)
     {
         cli_print_command_usage(CLI_CMD_LD_BUFF);
         return;
     }
-    if (daisy > daisy_length || ch > ch_size || led > led_per_ch || value > ld_size_max)
+    if (daisy > daisy_length || led > led_num || ch > led_per_ch || value > ld_size_max)
     {
         cli_print_invalid_input();
         return;
@@ -1383,33 +1410,33 @@ static inline void cli_cmd_function_ld_buff(void)
 
     if (false == all_daisy)
     {
-        if (false == all_ch)
+        if (false == all_led)
         {
-            if (false == all_led)
+            if (false == all_ch)
             {
-                id601_set_ld_buffer(daisy - 1U, ch - 1U, led - 1U, (uint16_t)value);
+                id601_set_ld_buffer(daisy - 1U, led - 1U, ch - 1U, (uint16_t)value);
             }
             else
             {
-                for (uint16_t l = 0U; l < led_per_ch; ++l)
+                for (uint16_t c = 0U; c < led_per_ch; ++c)
                 {
-                    id601_set_ld_buffer(daisy - 1U, ch - 1U, l, (uint16_t)value);
+                    id601_set_ld_buffer(daisy - 1U, led - 1U, c, (uint16_t)value);
                 }
             }
         }
         else
         {
-            for (uint16_t c = 0U; c < ch_size; ++c)
+            for (uint16_t l = 0U; l < led_num; ++l)
             {
-                if (false == all_led)
+                if (false == all_ch)
                 {
-                    id601_set_ld_buffer(daisy - 1U, c, led - 1U, (uint16_t)value);
+                    id601_set_ld_buffer(daisy - 1U, l, ch - 1U, (uint16_t)value);
                 }
                 else
                 {
-                    for (uint16_t l = 0U; l < led_per_ch; ++l)
+                    for (uint16_t c = 0U; c < led_per_ch; ++l)
                     {
-                        id601_set_ld_buffer(daisy - 1U, c, l, (uint16_t)value);
+                        id601_set_ld_buffer(daisy - 1U, l, c, (uint16_t)value);
                     }
                 }
             }
@@ -1419,33 +1446,33 @@ static inline void cli_cmd_function_ld_buff(void)
     {
         for (uint16_t d = 0U; d < daisy_length; ++d)
         {
-            if (false == all_ch)
+            if (false == all_led)
             {
-                if (false == all_led)
+                if (false == all_ch)
                 {
-                    id601_set_ld_buffer(d, ch - 1U, led - 1U, (uint16_t)value);
+                    id601_set_ld_buffer(d, led - 1U, ch - 1U, (uint16_t)value);
                 }
                 else
                 {
-                    for (uint16_t l = 0U; l < led_per_ch; ++l)
+                    for (uint16_t c = 0U; c < led_per_ch; ++c)
                     {
-                        id601_set_ld_buffer(d, ch - 1U, l, (uint16_t)value);
+                        id601_set_ld_buffer(d, led - 1U, c, (uint16_t)value);
                     }
                 }
             }
             else
             {
-                for (uint16_t c = 0U; c < ch_size; ++c)
+                for (uint16_t l = 0U; l < led_num; ++l)
                 {
-                    if (false == all_led)
+                    if (false == all_ch)
                     {
-                        id601_set_ld_buffer(d, c, led - 1U, (uint16_t)value);
+                        id601_set_ld_buffer(d, l, ch - 1U, (uint16_t)value);
                     }
                     else
                     {
-                        for (uint16_t l = 0U; l < led_per_ch; ++l)
+                        for (uint16_t c = 0U; c < led_per_ch; ++c)
                         {
-                            id601_set_ld_buffer(d, c, l, (uint16_t)value);
+                            id601_set_ld_buffer(d, l, c, (uint16_t)value);
                         }
                     }
                 }
@@ -1527,6 +1554,81 @@ static inline void cli_cmd_function_ld_config_pwm_res(void)
     {
         config.pwm_res = 1U;
         drv_uart_printf(LOG_LV_INFO, "\r\n    [CLI] Set PWM RES to 14bit");
+    }
+    id601_config_ld_control(&config);
+}
+static inline void cli_cmd_function_ld_config_sv_no(void)
+{
+    const uint32_t sv_no = gt_cli_request.val_1;
+
+    if (0U == sv_no)
+    {
+        cli_print_command_usage(CLI_CMD_LD_CONFIG_SV_NO);
+        return;
+    }
+    if ((4U != sv_no) && (8U != sv_no) && (16U != sv_no) && (32U != sv_no))
+    {
+        cli_print_invalid_input();
+        return;
+    }
+    id601_ld_control_reg_t config = *id601_get_ld_control();
+    config.sv_no = sv_no;
+    drv_uart_printf(LOG_LV_INFO, "\r\n    [CLI] Set SV NO to %u", config.sv_no);
+    id601_config_ld_control(&config);
+}
+static inline void cli_cmd_function_ld_config_syncmode(void)
+{
+    const uint32_t mode = gt_cli_request.val_1;
+
+    if (0U == mode)
+    {
+        cli_print_command_usage(CLI_CMD_LD_CONFIG_SYNC_MODE);
+        return;
+    }
+    if (mode > 2U)
+    {
+        cli_print_invalid_input();
+        return;
+    }
+    id601_ld_control_reg_t config = *id601_get_ld_control();
+    if (1U == mode)
+    {
+        config.syncmode = 0U;
+        drv_uart_printf(LOG_LV_INFO, "\r\n    [CLI] Set SYNCMODE to command");
+    }
+    else if (2U == mode)
+    {
+        config.syncmode = 1U;
+        drv_uart_printf(LOG_LV_INFO, "\r\n    [CLI] Set SYNCMODE to SVI");
+    }
+    id601_config_ld_control(&config);
+}
+static inline void cli_cmd_function_ld_config_ld_type(void)
+{
+    const uint32_t type = gt_cli_request.val_1;
+
+    if (0U == type)
+    {
+        cli_print_command_usage(CLI_CMD_LD_CONFIG_LD_TYPE);
+        return;
+    }
+    if (type > 2U)
+    {
+        cli_print_invalid_input();
+        return;
+    }
+    id601_ld_control_reg_t config = *id601_get_ld_control();
+    if (1U == type)
+    {
+        config.ld_type = 0U;
+        drv_uart_printf(LOG_LV_INFO, "\r\n    [CLI] Set LD Type to R+GB");
+        drv_id601_set_led_num(6U);
+    }
+    else if (2U == type)
+    {
+        config.ld_type = 1U;
+        drv_uart_printf(LOG_LV_INFO, "\r\n    [CLI] Set LD Type to RGB");
+        drv_id601_set_led_num(12U);
     }
     id601_config_ld_control(&config);
 }
@@ -1683,6 +1785,21 @@ static void cli_command_execute(void)
         case CLI_CMD_LD_CONFIG_PWM_RES:
         {
             cli_cmd_function_ld_config_pwm_res();
+            break;
+        }
+        case CLI_CMD_LD_CONFIG_SV_NO:
+        {
+            cli_cmd_function_ld_config_sv_no();
+            break;
+        }
+        case CLI_CMD_LD_CONFIG_SYNC_MODE:
+        {
+            cli_cmd_function_ld_config_syncmode();
+            break;
+        }
+        case CLI_CMD_LD_CONFIG_LD_TYPE:
+        {
+            cli_cmd_function_ld_config_ld_type();
             break;
         }
         default:

@@ -76,7 +76,7 @@ extern "C" {
 #define HW_ID601_IOUT_MV_TO_MA_HIGH(x)  (((float)(x) * (float)HW_ID601_IOUT_INPUT_OHM) / ((float)HW_ID601_IOUT_OUTPUT_OHM * (float)HW_ID601_IOUT_SENSE_HIGH_OHM))
 
 #define ID601_DAISY_LENGTH_MAX          (5U)
-#define ID601_CH_SIZE_MAX               (12U)
+#define ID601_LED_NUM_MAX               (12U)
 #define ID601_LED_PER_CH_MAX            (3U)
 /* USER CODE END Private defines */
 

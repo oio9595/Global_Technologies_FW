@@ -34,7 +34,7 @@
 typedef struct tag_ID601_LD_INFO
 {
     uint16_t daisy;
-    uint16_t ch_size;
+    uint16_t led_num;
     uint16_t led_per_ch;
 } id601_ld_info_t;
 /* USER CODE END PTD */
@@ -42,7 +42,7 @@ typedef struct tag_ID601_LD_INFO
 /* Private define ------------------------------------------------------------*/
 /* USER CODE BEGIN PD */
 #define ID601_DAISY_LENGTH_INITIAL          (5U)
-#define ID601_CH_SIZE_INITIAL               (12U)
+#define ID601_LED_NUM_INITIAL               (12U)
 #define ID601_LED_PER_CH_INITIAL            (3U)
 
 #define ID601_BROADCAST                     (0U)
@@ -107,12 +107,12 @@ typedef struct tag_ID601_LD_INFO
 /********************** ID601 LD Trans 12bit Frame **********************/
 /* [Command field:4][LD:12 * CHANNEL] */
 #define ID601_LD_12B_PAYLOAD_BIT_COUNT      (12U)
-#define ID601_LD_12B_SERIAL_BIT_COUNT       (4U + ID601_LD_12B_PAYLOAD_BIT_COUNT * ID601_CH_SIZE_MAX)
+#define ID601_LD_12B_SERIAL_BIT_COUNT       (4U + ID601_LD_12B_PAYLOAD_BIT_COUNT * ID601_LED_NUM_MAX)
 #define ID601_LD_12B_COMMAND                (0x0FU)
 /********************** ID601 LD Trans 14bit Frame **********************/
 /* [Command field:4][LD:14 * CHANNEL] */
 #define ID601_LD_14B_PAYLOAD_BIT_COUNT      (14U)
-#define ID601_LD_14B_SERIAL_BIT_COUNT       (4U + ID601_LD_14B_PAYLOAD_BIT_COUNT * ID601_CH_SIZE_MAX)
+#define ID601_LD_14B_SERIAL_BIT_COUNT       (4U + ID601_LD_14B_PAYLOAD_BIT_COUNT * ID601_LED_NUM_MAX)
 #define ID601_LD_14B_COMMAND                (0x0FU)
 /********************** ID601 Fault Read Frame **********************/
 /* [Command field:4] */
@@ -241,7 +241,7 @@ void drv_id601_init(void)
     gn_id601_syncgen_crc_ccr_buffer[tx_ccr_count++] = 0U; // initialize the buffer before use
 
     gt_id601_ld_info.daisy = ID601_DAISY_LENGTH_INITIAL;
-    gt_id601_ld_info.ch_size = ID601_CH_SIZE_INITIAL;
+    gt_id601_ld_info.led_num = ID601_LED_NUM_INITIAL;
     gt_id601_ld_info.led_per_ch = ID601_LED_PER_CH_INITIAL;
 
     drv_uart_printf(LOG_LV_INFO, "\r\n    [MCU] ID601 initialized successfully.");
@@ -273,21 +273,21 @@ uint16_t drv_id601_get_daisy_length(void)
     return gt_id601_ld_info.daisy;
 }
 
-bool drv_id601_set_ch_size(uint16_t ch_size)
+bool drv_id601_set_led_num(uint16_t led_num)
 {
-    if (ch_size > ID601_CH_SIZE_MAX)
+    if (led_num > ID601_LED_NUM_MAX)
     {
         drv_uart_printf(LOG_LV_ERROR, "\r\n    [ID601] %s: Invalid channel size.", __func__);
         return false;
     }
-    gt_id601_ld_info.ch_size = ch_size;
-    drv_uart_printf(LOG_LV_INFO, "\r\n    [ID601] Set Channel size: %u.", ch_size);
+    gt_id601_ld_info.led_num = led_num;
+    drv_uart_printf(LOG_LV_INFO, "\r\n    [ID601] Set LED num: %u.", led_num);
     return true;
 }
-uint16_t drv_id601_get_ch_size(void)
+uint16_t drv_id601_get_led_num(void)
 {
-    drv_uart_printf(LOG_LV_DEBUG, "\r\n    [ID601] Get Channel size: %u.", gt_id601_ld_info.ch_size);
-    return gt_id601_ld_info.ch_size;
+    drv_uart_printf(LOG_LV_DEBUG, "\r\n    [ID601] Get LED num: %u.", gt_id601_ld_info.led_num);
+    return gt_id601_ld_info.led_num;
 }
 
 bool drv_id601_set_led_per_ch(uint16_t led_per_ch)
@@ -571,18 +571,18 @@ static bool id601_ld_12B_transfer_command(const uint16_t* p_data)
     gn_id601_tx_ccr_buffer[tx_ccr_count++] = 0U; // initialize the buffer before use
 
     const uint16_t daisy_length = gt_id601_ld_info.daisy;
-    const uint16_t ch_size = gt_id601_ld_info.ch_size;
+    const uint16_t led_num = gt_id601_ld_info.led_num;
     const uint16_t led_per_ch = gt_id601_ld_info.led_per_ch;
 
     for (uint16_t device_index = 0U; device_index < daisy_length; ++device_index)
     {
         // build frame for LD 12B command
         tx_ccr_count += id601_encode_ccr_buffer_from_serial(ID601_LD_12B_COMMAND, (gn_id601_tx_ccr_buffer + tx_ccr_count), 4U);
-        for (uint16_t ch = 0U; ch < ch_size; ++ch)
+        for (uint16_t ch = 0U; ch < led_num; ++ch)
         {
             for (uint16_t led = 0U; led < led_per_ch; ++led)
             {
-                uint32_t payload = p_data[device_index * ch_size * led_per_ch + ch * led_per_ch + led];
+                uint32_t payload = p_data[device_index * led_num * led_per_ch + ch * led_per_ch + led];
                 uint16_t frame_length = ID601_LD_12B_PAYLOAD_BIT_COUNT;
                 tx_ccr_count += id601_encode_ccr_buffer_from_serial(payload, (gn_id601_tx_ccr_buffer + tx_ccr_count), frame_length);
             }
@@ -606,18 +606,18 @@ static bool id601_ld_14B_transfer_command(const uint16_t* p_data)
     gn_id601_tx_ccr_buffer[tx_ccr_count++] = 0U; // initialize the buffer before use
 
     const uint16_t daisy_length = gt_id601_ld_info.daisy;
-    const uint16_t ch_size = gt_id601_ld_info.ch_size;
+    const uint16_t led_num = gt_id601_ld_info.led_num;
     const uint16_t led_per_ch = gt_id601_ld_info.led_per_ch;
 
     for (uint16_t device_index = 0U; device_index < daisy_length; ++device_index)
     {
         // build frame for LD 14B command
         tx_ccr_count += id601_encode_ccr_buffer_from_serial(ID601_LD_14B_COMMAND, (gn_id601_tx_ccr_buffer + tx_ccr_count), 4U);
-        for (uint16_t ch = 0U; ch < ch_size; ++ch)
+        for (uint16_t ch = 0U; ch < led_num; ++ch)
         {
             for (uint16_t led = 0U; led < led_per_ch; ++led)
             {
-                uint32_t payload = p_data[device_index * ch_size * led_per_ch + ch * led_per_ch + led];
+                uint32_t payload = p_data[device_index * led_num * led_per_ch + ch * led_per_ch + led];
                 uint16_t frame_length = ID601_LD_14B_PAYLOAD_BIT_COUNT;
                 tx_ccr_count += id601_encode_ccr_buffer_from_serial(payload, (gn_id601_tx_ccr_buffer + tx_ccr_count), frame_length);
             }
@@ -980,18 +980,22 @@ bool id601_read_register(const uint16_t bank, const uint16_t device_select, cons
         return false;
     }
 
+    vTaskSuspendAll();
     if (false == id601_read_command(addr, p_crc_func))
     {
         drv_uart_printf(LOG_LV_WARN, "\r\n    [ID601] %s: Failed to read command.", __func__);
+        (void)xTaskResumeAll();
         id601_unlock();
         return false;
     }
     if (false == id601_read_receive_command(rx_data, p_crc_func))
     {
         drv_uart_printf(LOG_LV_WARN, "\r\n    [ID601] %s: Failed to read receive command.", __func__);
+        (void)xTaskResumeAll();
         id601_unlock();
         return false;
     }
+    (void)xTaskResumeAll();
 
     for (uint16_t device_index = 0U; device_index < daisy_length; ++device_index)
     {
@@ -2430,10 +2434,14 @@ bool id601_set_trim_efuse_mode(void)
     return true;
 }
 
-bool id601_set_dimming_type1_mode(void)
+bool id601_set_dimming_mode(void)
 {
-    const uint16_t daisy = ID601_BROADCAST;
     bool ret = true;
+
+    const uint16_t daisy = gt_id601_ld_info.daisy;
+    const uint16_t led_num = gt_id601_ld_info.led_num;
+    const uint16_t led_per_ch = gt_id601_ld_info.led_per_ch;
+    const id601_ld_control_reg_t* p_ld_control = id601_get_ld_control();
 
     for (uint16_t id601_addr = ID601_ADDR_GENERAL_RESET_ID ; id601_addr < ID601_ADDR_GENERAL_MAX_COUNT ; ++id601_addr)
     {
@@ -2441,8 +2449,6 @@ bool id601_set_dimming_type1_mode(void)
         {
             case ID601_ADDR_GENERAL_LD_CONTROL:
             {
-                const id601_ld_control_reg_t* p_ld_control = id601_get_ld_control();
-
                 const uint16_t _r01_SV_NO = p_ld_control->sv_no;
                 const uint16_t _r01_LD_TYPE = p_ld_control->ld_type;
                 const uint16_t _r01_DELAY_CH_EN = p_ld_control->delay_ch_en;
@@ -2459,7 +2465,7 @@ bool id601_set_dimming_type1_mode(void)
             }
             case ID601_ADDR_GENERAL_LD_SIZE:
             {
-                const uint16_t _r02_LD_SIZE = 36U;
+                const uint16_t _r02_LD_SIZE = led_num * led_per_ch;
                 if (false == id601_write_ld_size(daisy, _r02_LD_SIZE))
                 {
                     ret = false;
@@ -2586,21 +2592,8 @@ bool id601_set_dimming_type1_mode(void)
             }
             case ID601_ADDR_GENERAL_CH_LD_TYPE:
             {
-                const uint16_t _r11_CH12_LD_TYPE = 0U;
-                const uint16_t _r11_CH11_LD_TYPE = 0U;
-                const uint16_t _r11_CH10_LD_TYPE = 0U;
-                const uint16_t _r11_CH09_LD_TYPE = 0U;
-                const uint16_t _r11_CH08_LD_TYPE = 0U;
-                const uint16_t _r11_CH07_LD_TYPE = 0U;
-                const uint16_t _r11_CH06_LD_TYPE = 0U;
-                const uint16_t _r11_CH05_LD_TYPE = 0U;
-                const uint16_t _r11_CH04_LD_TYPE = 0U;
-                const uint16_t _r11_CH03_LD_TYPE = 0U;
-                const uint16_t _r11_CH02_LD_TYPE = 0U;
-                const uint16_t _r11_CH01_LD_TYPE = 0U;
-                if (false == id601_write_ch_ld_type(daisy, _r11_CH12_LD_TYPE, _r11_CH11_LD_TYPE, _r11_CH10_LD_TYPE, _r11_CH09_LD_TYPE,
-                    _r11_CH08_LD_TYPE, _r11_CH07_LD_TYPE, _r11_CH06_LD_TYPE, _r11_CH05_LD_TYPE,
-                    _r11_CH04_LD_TYPE, _r11_CH03_LD_TYPE, _r11_CH02_LD_TYPE, _r11_CH01_LD_TYPE))
+                const uint16_t even_ch_ld_type = (0U == p_ld_control->ld_type) ? 1U : 0U;
+                if (false == id601_write_ch_ld_type(daisy, even_ch_ld_type, 0U, even_ch_ld_type, 0U, even_ch_ld_type, 0U, even_ch_ld_type, 0U, even_ch_ld_type, 0U, even_ch_ld_type, 0U))
                 {
                     ret = false;
                 }
@@ -2641,6 +2634,15 @@ bool id601_set_dimming_type1_mode(void)
             {
                 const uint16_t _r1D_SERIAL_LATENCY = 0x080U;
                 if (false == id601_write_serial_latency(daisy, _r1D_SERIAL_LATENCY))
+                {
+                    ret = false;
+                }
+                break;
+            }
+            case ID601_ADDR_GENERAL_V_MASK:
+            {
+                const uint16_t _r1E_V_MASK = 153U;
+                if (false == id601_write_v_mask(daisy, _r1E_V_MASK))
                 {
                     ret = false;
                 }
@@ -2740,47 +2742,7 @@ bool id601_set_dimming_type1_mode(void)
             break;
         }
     }
-    drv_uart_printf((true == ret) ? LOG_LV_INFO : LOG_LV_ERROR, "\r\n    [ID601] Dimming Type 1 configuration %s.", (true == ret) ? "complete" : "failed");
-    return ret;
-}
-
-bool id601_set_dimming_type2_mode(void)
-{
-    const uint16_t daisy = ID601_BROADCAST;
-    bool ret = true;
-    for (uint16_t id601_addr = ID601_ADDR_GENERAL_RESET_ID ; id601_addr < ID601_ADDR_GENERAL_MAX_COUNT ; ++id601_addr)
-    {
-        switch (id601_addr)
-        {
-            case ID601_ADDR_GENERAL_LD_CONTROL:
-            {
-                const id601_ld_control_reg_t* p_ld_control = id601_get_ld_control();
-
-                const uint16_t _r01_SV_NO = p_ld_control->sv_no;
-                const uint16_t _r01_LD_TYPE = p_ld_control->ld_type;
-                const uint16_t _r01_DELAY_CH_EN = p_ld_control->delay_ch_en;
-                const uint16_t _r01_SYNCMODE = p_ld_control->syncmode;
-                const uint16_t _r01_PWM_RES = p_ld_control->pwm_res;
-                const uint16_t _r01_LD_DIR = p_ld_control->ld_dir;
-                const uint16_t _r01_LD_MODE = p_ld_control->ld_mode;
-                if (false == id601_write_ld_control(daisy, \
-                    _r01_SV_NO, _r01_LD_TYPE, _r01_DELAY_CH_EN, _r01_SYNCMODE, _r01_PWM_RES, _r01_LD_DIR, _r01_LD_MODE))
-                {
-                    ret = false;
-                }
-                break;
-            }
-            default:
-            {
-                break;
-            }
-        }
-        if (false == ret)
-        {
-            break;
-        }
-    }
-    drv_uart_printf((true == ret) ? LOG_LV_INFO : LOG_LV_ERROR, "\r\n    [ID601] Dimming Type 2 configuration %s.", (true == ret) ? "complete" : "failed");
+    drv_uart_printf((true == ret) ? LOG_LV_INFO : LOG_LV_ERROR, "\r\n    [ID601] Dimming mode configuration %s.", (true == ret) ? "complete" : "failed");
     return ret;
 }
 /* USER CODE END 0 */
