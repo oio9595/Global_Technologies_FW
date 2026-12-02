@@ -448,8 +448,6 @@ void cli_init(void)
 {
     gt_cli_request = (cli_request_t){ CLI_CMD_NONE, 0U, 0U, 0U, 0U, 0U };
     cli_print_banner();
-
-    id601_set_efuse_burn_enable(true);
 }
 
 /**
