@@ -3,6 +3,7 @@
 Requires version.h to include git_version.h. Release builds must use Rebuild All.
 Generated header and build outputs must be ignored by Git.
 """
+import argparse
 import json
 import re
 import shutil
@@ -17,10 +18,8 @@ SOURCE = FW / "App/EWARM/App/Exe/App.bin"
 RELEASE = SOURCE.parent / "Release"
 FIRMWARE_FILE_PREFIX = "ID804_FA_Board"
 
-
 def git(*args):
-    return subprocess.run(["git", *args], cwd=FW, check=True,
-                          capture_output=True, text=True).stdout.strip()
+    return subprocess.run(["git", *args], cwd=FW, check=True, capture_output=True, text=True).stdout.strip()
 
 
 def skip(reason):
@@ -29,6 +28,12 @@ def skip(reason):
 
 
 def main():
+    parser = argparse.ArgumentParser(description="Create a firmware release file.")
+    parser.add_argument("--release", action="store_true", help="Create the versioned release file.",)
+    args = parser.parse_args()
+
+    if not args.release:
+        return 0
     try:
         state = json.loads(STATE.read_text(encoding="utf-8"))
         if not isinstance(state, dict):
