@@ -25,6 +25,7 @@
 #include "drv_uart.h"
 #include "drv_spi.h"
 #include "drv_timer.h"
+#include "id804_test.h"
 /* USER CODE END Includes */
 
 /* Private typedef -----------------------------------------------------------*/
@@ -531,5 +532,47 @@ bool drv_gpio_id804_2nd_comm_mode(bool comm_mode)
     }
     drv_timer_delay_ms(DELAY_RELAY_OPERATE);
     return result;
+}
+
+void drv_gpio_btn_task(void)
+{
+    static uint32_t prev_pin_state = 1U;
+    static uint32_t btn_cnt = 0U;
+    static bool long_key_flag = false;
+    uint32_t now_pin_state = LL_GPIO_IsInputPinSet(B1_GPIO_Port, B1_Pin);
+
+    if (now_pin_state != prev_pin_state)
+    {
+        if (1U == now_pin_state)
+        {
+            if (btn_cnt < 50U) //500ms
+            {
+                if (false == long_key_flag)
+                {
+                    drv_uart_printf("\r\n    [GPIO] B1 Short Key");
+                    id804_strip_change();
+                }
+            }
+            btn_cnt = 0U;
+            long_key_flag = false;
+        }
+    }
+    else
+    {
+        if (0U == now_pin_state)
+        {
+            ++btn_cnt;
+            if (btn_cnt > 50U)
+            {
+                if (!(btn_cnt % 50U))
+                {
+                    drv_uart_printf("\r\n    [GPIO] B1 Long Key");
+                    id804_strip_request();
+                    long_key_flag = true;
+                }
+            }
+        }
+    }
+    prev_pin_state = now_pin_state;
 }
 /* USER CODE END 0 */

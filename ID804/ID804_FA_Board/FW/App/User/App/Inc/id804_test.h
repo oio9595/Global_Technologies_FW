@@ -18,7 +18,7 @@ extern "C" {
 /* Private includes ----------------------------------------------------------*/
 /* USER CODE BEGIN Includes */
 /* 1. C standard library headers (Alphabetical order) */
-
+#include <stdbool.h>
 /* 2. Project internal / System-related headers */
 
 /* USER CODE END Includes */
@@ -30,6 +30,11 @@ extern "C" {
 
 /* Exported types ------------------------------------------------------------*/
 /* USER CODE BEGIN ET */
+typedef enum
+{
+    ID804_STRIP_LVDS,
+    ID804_STRIP_CAN
+} id804_strip_mode_t;
 
 /* USER CODE END ET */
 
@@ -77,6 +82,14 @@ extern void id804_test_sio1_se(void);
 extern void id804_test_sio2_se(void);
 extern void id804_test_sio1_lvds(void);
 extern void id804_test_sio2_lvds(void);
+
+extern void id804_strip_init_type_LVDS(void);
+extern void id804_strip_init_type_CAN(void);
+
+extern bool id804_strip_queue_init(void);
+extern bool id804_strip_request(void);
+extern bool id804_strip_change(void);
+extern void id804_strip_init_task(void);
 /* USER CODE END EFP */
 
 #ifdef __cplusplus

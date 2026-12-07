@@ -107,6 +107,8 @@ extern bool drv_gpio_id804_sio2_lvds(id804_io_state_t state);
 extern bool drv_gpio_id804_sio2_eol(id804_io_state_t state);
 
 extern bool drv_gpio_id804_2nd_comm_mode(bool comm_mode);
+
+extern void drv_gpio_btn_task(void);
 /* USER CODE END EFP */
 
 #ifdef __cplusplus

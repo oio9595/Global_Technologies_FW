@@ -27,6 +27,7 @@
 #include "drv_i2c.h"
 #include "drv_spi.h"
 #include "drv_gpio.h"
+#include "id804_test.h"
 /* USER CODE END Includes */
 
 /* Private typedef -----------------------------------------------------------*/
@@ -51,14 +52,14 @@ I2C_HandleTypeDef hi2c1;
 osThreadId_t ID804TaskHandle;
 const osThreadAttr_t ID804Task_attributes = {
   .name = "ID804Task",
-  .stack_size = 256 * 4,
+  .stack_size = 512 * 4,
   .priority = (osPriority_t) osPriorityNormal,
 };
-/* Definitions for Debug */
-osThreadId_t DebugHandle;
-const osThreadAttr_t Debug_attributes = {
-  .name = "Debug",
-  .stack_size = 128 * 4,
+/* Definitions for BtnTask */
+osThreadId_t BtnTaskHandle;
+const osThreadAttr_t BtnTask_attributes = {
+  .name = "BtnTask",
+  .stack_size = 256 * 4,
   .priority = (osPriority_t) osPriorityLow,
 };
 /* Definitions for CLITask */
@@ -82,7 +83,7 @@ static void MX_I2C1_Init(void);
 static void MX_TIM2_Init(void);
 static void MX_TIM13_Init(void);
 void StartID804Task(void *argument);
-void StartDebugTask(void *argument);
+void StartBtnTask(void *argument);
 void StartCLITask(void *argument);
 
 /* USER CODE BEGIN PFP */
@@ -152,14 +153,18 @@ int main(void)
 
   /* USER CODE BEGIN RTOS_QUEUES */
   /* add queues, ... */
+  if (!id804_strip_queue_init())
+  {
+      Error_Handler();
+  }
   /* USER CODE END RTOS_QUEUES */
 
   /* Create the thread(s) */
   /* creation of ID804Task */
   ID804TaskHandle = osThreadNew(StartID804Task, NULL, &ID804Task_attributes);
 
-  /* creation of Debug */
-  DebugHandle = osThreadNew(StartDebugTask, NULL, &Debug_attributes);
+  /* creation of BtnTask */
+  BtnTaskHandle = osThreadNew(StartBtnTask, NULL, &BtnTask_attributes);
 
   /* creation of CLITask */
   CLITaskHandle = osThreadNew(StartCLITask, NULL, &CLITask_attributes);
@@ -703,30 +708,32 @@ static void MX_GPIO_Init(void)
 void StartID804Task(void *argument)
 {
   /* USER CODE BEGIN 5 */
+  (void)argument;
   /* Infinite loop */
   for(;;)
   {
-    osDelay(1U);
+      id804_strip_init_task();
   }
   /* USER CODE END 5 */
 }
 
-/* USER CODE BEGIN Header_StartDebugTask */
+/* USER CODE BEGIN Header_StartBtnTask */
 /**
-* @brief Function implementing the Debug thread.
+* @brief Function implementing the BtnTask thread.
 * @param argument: Not used
 * @retval None
 */
-/* USER CODE END Header_StartDebugTask */
-void StartDebugTask(void *argument)
+/* USER CODE END Header_StartBtnTask */
+void StartBtnTask(void *argument)
 {
-  /* USER CODE BEGIN StartDebugTask */
+  /* USER CODE BEGIN StartBtnTask */
   /* Infinite loop */
   for(;;)
   {
-    osDelay(1000U);
+    osDelay(10);
+    drv_gpio_btn_task();
   }
-  /* USER CODE END StartDebugTask */
+  /* USER CODE END StartBtnTask */
 }
 
 /* USER CODE BEGIN Header_StartCLITask */
@@ -739,6 +746,7 @@ void StartDebugTask(void *argument)
 void StartCLITask(void *argument)
 {
   /* USER CODE BEGIN StartCLITask */
+  (void)argument;
     drv_uart_init();
     cli_init();
   /* Infinite loop */

@@ -25,6 +25,7 @@
 #include "drv_uart.h"
 #include "drv_spi.h"
 #include "drv_timer.h"
+#include "cmsis_os2.h"
 /* USER CODE END Includes */
 
 /* Private typedef -----------------------------------------------------------*/
@@ -49,7 +50,8 @@ typedef struct tag_ID804_TEST_INFO
 
 /* Private variables ---------------------------------------------------------*/
 /* USER CODE BEGIN PV */
-
+static osMessageQueueId_t strip_request_queue;
+static id804_strip_mode_t gt_id804_strip_mode;
 /* USER CODE END PV */
 
 /* Private function prototypes -----------------------------------------------*/
@@ -325,7 +327,6 @@ void id804_test_protocol_1p8_mhz(void)
         drv_uart_printf("%02X ", (uint8_t)(info[1].data >> (40U - i * 8U)) & 0xFFU);
     }
     drv_spi_clock_speed_change(BAUDRATE_2P0MHz);
-
 }
 
 void id804_test_protocol_2p0_mhz(void)
@@ -646,4 +647,105 @@ void id804_test_sio2_lvds(void)
     drv_gpio_id804_tm1_to_VDD();
 }
 
+void id804_strip_init_type_LVDS(void)
+{
+    id804_boot_lvds(ID804_COMM_FORWARD);
+    osDelay(1000U);
+
+    id804_write(0U, ID804_CMD_RESET, 0U);
+    osDelay(1000U);
+
+    uint64_t dummy = 0U;
+    id804_read(1U, ID804_CMD_INITBIDIR, &dummy);
+    osDelay(1000U);
+
+    id804_write(0U, ID804_CMD_GOACTIVE, 0U);
+    osDelay(1000U);
+
+    id804_write(0U, ID804_CMD_SET_CURR_MAX_LVL, 0xBA3);
+    osDelay(1000U);
+
+    id804_write(0U, ID804_CMD_SET_RGB, 0xFFFFFF);
+    osDelay(1000U);
+}
+
+void id804_strip_init_type_CAN(void)
+{
+    id804_boot_can(ID804_COMM_FORWARD);
+    osDelay(1000U);
+
+    id804_write(0U, ID804_CMD_RESET, 0U);
+    osDelay(1000U);
+
+    uint64_t dummy = 0U;
+    id804_read(1U, ID804_CMD_INITBIDIR, &dummy);
+    osDelay(1000U);
+
+    id804_write(0U, ID804_CMD_GOACTIVE, 0U);
+    osDelay(1000U);
+
+    id804_write(0U, ID804_CMD_SET_CURR_MAX_LVL, 0xBA3);
+    osDelay(1000U);
+
+    id804_write(0U, ID804_CMD_SET_RGB, 0xFFFFFF);
+    osDelay(1000U);
+}
+
+bool id804_strip_queue_init(void)
+{
+    strip_request_queue = osMessageQueueNew(4U, sizeof(id804_strip_mode_t), NULL);
+    return strip_request_queue != NULL;
+}
+
+bool id804_strip_request(void)
+{
+    /* Priority 0: same priority for every request. Timeout 0: never wait. */
+    if (osOK != osMessageQueuePut(strip_request_queue, &gt_id804_strip_mode, 0U, 0U))
+    {
+        drv_uart_printf("\r\n    [RTOS] Queue Error Occurred!");
+        return false;
+    }
+    return true;
+}
+
+bool id804_strip_change(void)
+{
+    if (ID804_STRIP_LVDS == gt_id804_strip_mode)
+    {
+        gt_id804_strip_mode = ID804_STRIP_CAN;
+        drv_uart_printf("\r\n    [ID804] initialized to CAN strip type");
+    }
+    else if (ID804_STRIP_CAN == gt_id804_strip_mode)
+    {
+        gt_id804_strip_mode = ID804_STRIP_LVDS;
+        drv_uart_printf("\r\n    [ID804] initialized to LVDS strip type");
+    }
+    else
+    {
+        gt_id804_strip_mode = ID804_STRIP_LVDS;
+        drv_uart_printf("\r\n    [ID804] initialized to LVDS strip type");
+    }
+    return true;
+}
+
+void id804_strip_init_task(void)
+{
+    id804_strip_mode_t mode;
+
+    if (osMessageQueueGet(strip_request_queue, &mode, NULL, osWaitForever) != osOK)
+    {
+        return;
+    }
+
+    switch (mode)
+    {
+        case ID804_STRIP_LVDS:
+            id804_strip_init_type_LVDS();
+            break;
+
+        case ID804_STRIP_CAN:
+            id804_strip_init_type_CAN();
+            break;
+    }
+}
 /* USER CODE END 0 */

@@ -278,8 +278,11 @@ id804_comm_mode_t id804_get_comm_mode(void)
  */
 void id804_read(uint16_t dev_addr, uint8_t target, uint64_t* p_data)
 {
-    id804_comm_result_t result = gp_id804_comm_ops->read_func(dev_addr, target, p_data);
-    id804_print_comm_result(result, dev_addr, target, *p_data);
+    if (NULL != gp_id804_comm_ops)
+    {
+        id804_comm_result_t result = gp_id804_comm_ops->read_func(dev_addr, target, p_data);
+        id804_print_comm_result(result, dev_addr, target, *p_data);
+    }
 }
 
 /**
@@ -291,7 +294,10 @@ void id804_read(uint16_t dev_addr, uint8_t target, uint64_t* p_data)
  */
 void id804_write(uint16_t dev_addr, uint8_t target, uint64_t data)
 {
-    id804_comm_result_t result = gp_id804_comm_ops->write_func(dev_addr, target, data);
-    id804_print_comm_result(result, dev_addr, target, data);
+    if (NULL != gp_id804_comm_ops)
+    {
+        id804_comm_result_t result = gp_id804_comm_ops->write_func(dev_addr, target, data);
+        id804_print_comm_result(result, dev_addr, target, data);
+    }
 }
 /* USER CODE END 0 */
