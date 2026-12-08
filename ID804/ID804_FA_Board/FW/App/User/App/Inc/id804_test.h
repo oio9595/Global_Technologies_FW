@@ -30,11 +30,6 @@ extern "C" {
 
 /* Exported types ------------------------------------------------------------*/
 /* USER CODE BEGIN ET */
-typedef enum
-{
-    ID804_STRIP_LVDS,
-    ID804_STRIP_CAN
-} id804_strip_mode_t;
 
 /* USER CODE END ET */
 

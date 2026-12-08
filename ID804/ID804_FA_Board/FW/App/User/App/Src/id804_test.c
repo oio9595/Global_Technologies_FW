@@ -36,6 +36,12 @@ typedef struct tag_ID804_TEST_INFO
     uint16_t target;
     uint64_t data;
 } _id804_test_info_t;
+
+typedef enum tag_ID804_STRIP_MODE
+{
+    ID804_STRIP_LVDS,
+    ID804_STRIP_CAN
+} id804_strip_mode_t;
 /* USER CODE END PTD */
 
 /* Private define ------------------------------------------------------------*/
