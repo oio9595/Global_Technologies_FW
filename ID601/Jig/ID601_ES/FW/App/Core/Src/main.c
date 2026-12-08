@@ -197,6 +197,7 @@ int main(void)
 
   /* USER CODE BEGIN RTOS_QUEUES */
   /* add queues, ... */
+    id601_test_queue_init();
   /* USER CODE END RTOS_QUEUES */
 
   /* Create the thread(s) */
@@ -1388,31 +1389,11 @@ static void MX_GPIO_Init(void)
 void StartID601TestTask(void *argument)
 {
   /* USER CODE BEGIN 5 */
-    static thread_data_t td = { 0U };
-
+  (void)argument;
   /* Infinite loop */
   for(;;)
   {
-      uint32_t flags = osThreadFlagsWait(TEST_START_FLAG, osFlagsWaitAny, osWaitForever);
-
-      if ((int32_t)flags < 0)
-      {
-          /* 플래그 대기 오류 처리 */
-          continue;
-      }
-
-      drv_uart_printf(LOG_LV_INFO, "\r\n    [RTOS] Test Task Started");
-      id601_test_start(&td);
-
-      while (true == id601_test_process(&td))
-      {
-          if (td.tout > 0U)
-          {
-              osDelay(td.tout);
-          }
-      }
-      drv_uart_printf(LOG_LV_INFO, "\r\n    [RTOS] Test Task Finished");
-      drv_uart_printf(LOG_LV_INFO, "%s", CLI_PROMPT);
+      id601_test_task_run();
   }
   /* USER CODE END 5 */
 }
@@ -1427,6 +1408,7 @@ void StartID601TestTask(void *argument)
 void StartCLITask(void *argument)
 {
   /* USER CODE BEGIN StartCLITask */
+  (void)argument;
   /* Infinite loop */
   for(;;)
   {
@@ -1446,7 +1428,8 @@ void StartCLITask(void *argument)
 void StartID601TrimTask(void *argument)
 {
   /* USER CODE BEGIN StartID601TrimTask */
-    static thread_data_t td = { 0U };
+  (void)argument;
+  static thread_data_t td = { 0U };
   /* Infinite loop */
   for(;;)
   {
@@ -1484,7 +1467,8 @@ void StartID601TrimTask(void *argument)
 void StartVsyncTask(void *argument)
 {
   /* USER CODE BEGIN StartVsyncTask */
-    id601_dimming_init();
+  (void)argument;
+  id601_dimming_init();
   /* Infinite loop */
   for(;;)
   {
@@ -1511,6 +1495,7 @@ void StartVsyncTask(void *argument)
 void StartBTNTask(void *argument)
 {
   /* USER CODE BEGIN StartBTNTask */
+  (void)argument;
   /* Infinite loop */
   for(;;)
   {

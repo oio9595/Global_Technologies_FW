@@ -859,7 +859,14 @@ static inline void cli_cmd_function_test_start(void)
         return;
     }
     test_set_vref_sweep_enable(2U == option);
-    osThreadFlagsSet(ID601TestTaskHandle, TEST_START_FLAG);
+    const id601_test_request_t request =
+    {
+        .test_mode = ID601_TEST_START,
+    };
+    if (false == id601_test_request(&request))
+    {
+        drv_uart_printf(LOG_LV_ERROR, "\r\n    [RTOS] Queue Error Occurred!");
+    }
 }
 static inline void cli_cmd_function_test_iout_monitor(void)
 {
@@ -888,30 +895,30 @@ static inline void cli_cmd_function_test_iout_monitor(void)
         cli_print_invalid_input();
         return;
     }
-
     if (1U == option)
     {
-        id601_test_iout_monitor_stop();
+        const id601_test_request_t request =
+        {
+            .test_mode = ID601_IOUT_MONITOR_STOP,
+        };
+        if (false == id601_test_request(&request))
+        {
+            drv_uart_printf(LOG_LV_ERROR, "\r\n    [RTOS] Queue Error Occurred!");
+        }
     }
     else
     {
-        drv_gpio_clear_id601();
-        drv_gpio_id601_vcc(ID601_VCC_3V3);
-
-        if (false == id601_init_tm_entry_mode())
+        const id601_test_request_t request =
         {
-            drv_uart_printf(LOG_LV_ERROR, "\r\n    [CLI] %s: ID601 TM Entry Mode Failed", __func__);
-            id601_test_iout_monitor_stop();
-            return;
-        }
-
-        if (false == id601_set_analog_test_mode())
+            .test_mode = ID601_IOUT_MONITOR_START,
+            .channel      = (uint16_t)(channel - 1U),
+            .max_curr_lvl = (uint16_t)max_curr_lvl,
+            .vref         = (uint16_t)vref,
+        };
+        if (false == id601_test_request(&request))
         {
-            drv_uart_printf(LOG_LV_ERROR, "\r\n    [CLI] %s: ID601 Analog Test Mode Failed", __func__);
-            id601_test_iout_monitor_stop();
-            return;
+            drv_uart_printf(LOG_LV_ERROR, "\r\n    [RTOS] Queue Error Occurred!");
         }
-        id601_test_iout_monitor_start((uint16_t)(channel - 1U), (uint16_t)max_curr_lvl, (uint16_t)vref);
     }
 }
 static inline void cli_cmd_help_test_manual(void)
@@ -1833,7 +1840,5 @@ void cli_process(void)
             cli_command_execute();
         }
     }
-
-    id601_test_iout_monitor_process();
 }
 /* USER CODE END 0 */

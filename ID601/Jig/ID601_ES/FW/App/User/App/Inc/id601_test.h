@@ -51,6 +51,21 @@ typedef enum tag_MANUAL_TEST_LIST
     MANUAL_TEST_HVS,
     MANUAL_TEST_MAX
 } manual_test_list_t;
+
+typedef enum id601_TEST_MODE
+{
+    ID601_TEST_START,
+    ID601_IOUT_MONITOR_START,
+    ID601_IOUT_MONITOR_STOP,
+} id601_test_mode_t;
+
+typedef struct tag_ID601_TEST_REQUEST
+{
+    id601_test_mode_t test_mode;
+    uint16_t channel;
+    uint16_t max_curr_lvl;
+    uint16_t vref;
+} id601_test_request_t;
 /* USER CODE END ET */
 
 /* Exported constants --------------------------------------------------------*/
@@ -102,6 +117,10 @@ extern bool id601_test_process(thread_data_t *td);
 extern void id601_test_iout_monitor_start(uint16_t channel, uint16_t max_curr_lvl, uint16_t vref);
 extern void id601_test_iout_monitor_stop(void);
 extern void id601_test_iout_monitor_process(void);
+
+extern bool id601_test_queue_init(void);
+extern bool id601_test_request(const id601_test_request_t* p_request);
+extern void id601_test_task_run(void);
 /* USER CODE END EFP */
 
 #ifdef __cplusplus

@@ -33,6 +33,7 @@
 #include "cmsis_os.h"
 #include "common_def.h"
 #include "id601_dimming.h"
+#include "cli.h"
 
 extern uint16_t id601_get_trim_search_mirror_reg(uint16_t addr);
 /* USER CODE END Includes */
@@ -128,6 +129,7 @@ static bool test_step_pwr_off(thread_data_t *td);
 /* Private variables ---------------------------------------------------------*/
 /* USER CODE BEGIN PV */
 extern osThreadId_t ID601TestTaskHandle;
+static osMessageQueueId_t ID601TestTaskQueue;
 
 static const test_step_handler_t gp_test_step_handlers[TEST_STEP_MAX] =
 {
@@ -783,7 +785,17 @@ bool id601_manual_test_setup(uint16_t test_list, uint16_t option1, uint16_t opti
                 drv_uart_printf(LOG_LV_ERROR, "\r\n    [ID601] %s: ID601 Analog Test Mode Failed", __func__);
                 return false;
             }
-            id601_test_iout_monitor_start((uint16_t)(option1 - 1U), 1U, 4095U);
+            const id601_test_request_t request =
+            {
+                .test_mode = ID601_IOUT_MONITOR_START,
+                .channel      = (uint16_t)(option1 - 1U),
+                .max_curr_lvl = (uint16_t)1U,
+                .vref         = (uint16_t)4095U,
+            };
+            if (false == id601_test_request(&request))
+            {
+                drv_uart_printf(LOG_LV_ERROR, "\r\n    [RTOS] Queue Error Occurred!");
+            }
             break;
         }
         case MANUAL_TEST_UV_VDD:
@@ -1392,7 +1404,14 @@ bool id601_manual_test_setup(uint16_t test_list, uint16_t option1, uint16_t opti
         {
             drv_id601_set_hvs_flag(true);
             test_set_vref_sweep_enable(false);
-            osThreadFlagsSet(ID601TestTaskHandle, TEST_START_FLAG);
+            const id601_test_request_t request =
+            {
+                .test_mode = ID601_TEST_START,
+            };
+            if (false == id601_test_request(&request))
+            {
+                drv_uart_printf(LOG_LV_ERROR, "\r\n    [RTOS] Queue Error Occurred!");
+            }
             break;
         }
         default:
@@ -2100,9 +2119,26 @@ bool id601_test_process(thread_data_t *td)
 
 void id601_test_iout_monitor_start(uint16_t channel, uint16_t max_curr_lvl, uint16_t vref)
 {
-    if (true == gn_id601_iout_monitor_channel)
+    if (true == gb_id601_iout_monitor_enable)
     {
         id601_test_iout_monitor_stop();
+    }
+
+    drv_gpio_clear_id601();
+    drv_gpio_id601_vcc(ID601_VCC_3V3);
+
+    if (false == id601_init_tm_entry_mode())
+    {
+        drv_uart_printf(LOG_LV_ERROR, "\r\n    [CLI] %s: ID601 TM Entry Mode Failed", __func__);
+        id601_test_iout_monitor_stop();
+        return;
+    }
+
+    if (false == id601_set_analog_test_mode())
+    {
+        drv_uart_printf(LOG_LV_ERROR, "\r\n    [CLI] %s: ID601 Analog Test Mode Failed", __func__);
+        id601_test_iout_monitor_stop();
+        return;
     }
 
     drv_gpio_id601_ch_demux(channel);
@@ -2122,17 +2158,37 @@ void id601_test_iout_monitor_start(uint16_t channel, uint16_t max_curr_lvl, uint
     const uint16_t _r3F_RD_EN = 1U;
     const uint16_t _r3F_EXT_CLKIN = 0U;
     const uint16_t _r3F_ADDR_EXT = 0U;
-    id601_write_op_mode(1U, _r3F_TEST_EN, _r3F_SW_SEL, _r3F_PWMOUT_FULL, _r3F_MCLK64_O, _r3F_DTEST_MUX_EN, _r3F_RD_EN, _r3F_EXT_CLKIN, _r3F_ADDR_EXT);
+    if (false == id601_write_op_mode(1U, _r3F_TEST_EN, _r3F_SW_SEL, _r3F_PWMOUT_FULL, _r3F_MCLK64_O, _r3F_DTEST_MUX_EN, _r3F_RD_EN, _r3F_EXT_CLKIN, _r3F_ADDR_EXT))
+    {
+        drv_uart_printf(LOG_LV_WARN, "\r\n    [ID601] %s: Failed to Write OP_MODE.", __func__);
+        return;
+    }
 
     const uint16_t gain_max_current_level3 = max_curr_lvl;
     const uint16_t gain_max_current_level2 = max_curr_lvl;
     const uint16_t gain_max_current_level1 = max_curr_lvl;
-    id601_write_max_current_level(1U, gain_max_current_level3, gain_max_current_level2, gain_max_current_level1);
+    if (false == id601_write_max_current_level(1U, gain_max_current_level3, gain_max_current_level2, gain_max_current_level1))
+    {
+        drv_uart_printf(LOG_LV_WARN, "\r\n    [ID601] %s: Failed to Write MAX_CURRENT_LEVEL.", __func__);
+        return;
+    }
 
     const uint16_t max_curr_vref = vref;
-    id601_write_max_curr_vref1(1U, max_curr_vref);
-    id601_write_max_curr_vref2(1U, max_curr_vref);
-    id601_write_max_curr_vref3(1U, max_curr_vref);
+    if (false == id601_write_max_curr_vref1(1U, max_curr_vref))
+    {
+        drv_uart_printf(LOG_LV_WARN, "\r\n    [ID601] %s: Failed to Write MAX_CURR_VREF1.", __func__);
+        return;
+    }
+    if (false == id601_write_max_curr_vref2(1U, max_curr_vref))
+    {
+        drv_uart_printf(LOG_LV_WARN, "\r\n    [ID601] %s: Failed to Write MAX_CURR_VREF2.", __func__);
+        return;
+    }
+    if (false == id601_write_max_curr_vref3(1U, max_curr_vref))
+    {
+        drv_uart_printf(LOG_LV_WARN, "\r\n    [ID601] %s: Failed to Write MAX_CURR_VREF3.", __func__);
+        return;
+    }
 
     gb_id601_iout_monitor_enable = true;
     gn_id601_iout_monitor_channel = channel;
@@ -2143,7 +2199,7 @@ void id601_test_iout_monitor_start(uint16_t channel, uint16_t max_curr_lvl, uint
 
     drv_gpio_id601_vled(ID601_VLED_ON);
 
-    drv_uart_printf(LOG_LV_INFO, "\r\n    [TEST]: ID601 Iout One Channel Started. channel=%u, max_curr_lvl=%u, vref=%u", (unsigned)(channel + 1U), (unsigned)max_curr_lvl, (unsigned)vref);
+    drv_uart_printf(LOG_LV_INFO, "\r\n    [TEST] ID601 Iout One Channel Started. channel=%u, max_curr_lvl=%u, vref=%u", (unsigned)(channel + 1U), (unsigned)max_curr_lvl, (unsigned)vref);
 }
 
 void id601_test_iout_monitor_stop(void)
@@ -2155,7 +2211,7 @@ void id601_test_iout_monitor_stop(void)
     gn_id601_iout_monitor_channel = 0U;
     gn_id601_iout_monitor_tick = 0U;
 
-    drv_uart_printf(LOG_LV_INFO, "\r\n    [TEST]: ID601 Iout One Channel Stopped.");
+    drv_uart_printf(LOG_LV_INFO, "\r\n    [TEST] ID601 Iout One Channel Stopped.");
 }
 
 void id601_test_iout_monitor_process(void)
@@ -2219,5 +2275,80 @@ void id601_test_iout_monitor_process(void)
     }
 
     drv_uart_printf(LOG_LV_INFO, "\r\n    [IOUT] CH=%u, ADC=%ld, V=%.3f mV, Iout=%.6f mA", (unsigned)(gn_id601_iout_monitor_channel + 1U), (long)adc_value, (double)voltage_mv, (double)iout_ma);
+}
+
+bool id601_test_queue_init(void)
+{
+    ID601TestTaskQueue = osMessageQueueNew(4U, sizeof(id601_test_request_t), NULL);
+    return ID601TestTaskQueue != NULL;
+}
+
+bool id601_test_request(const id601_test_request_t* p_request)
+{
+    if (NULL == p_request)
+    {
+        return false;
+    }
+
+    if (osOK != osMessageQueuePut(ID601TestTaskQueue, p_request, 0U, 0U))
+    {
+        drv_uart_printf(LOG_LV_ERROR, "\r\n    [RTOS] Queue Error Occurred!");
+        return false;
+    }
+    return true;
+}
+
+void id601_test_task_run(void)
+{
+    static thread_data_t td = { 0U };
+
+    uint32_t timeout = osWaitForever;
+    if (gb_id601_iout_monitor_enable)
+    {
+        const uint32_t period = osKernelGetTickFreq();  /* 1초 */
+        const uint32_t elapsed = osKernelGetTickCount() - gn_id601_iout_monitor_tick;
+
+        timeout = (elapsed < period) ? (period - elapsed) : 0U;
+    }
+
+    id601_test_request_t request;
+    if (osOK == osMessageQueueGet(ID601TestTaskQueue, &request, NULL, timeout))
+    {
+        drv_uart_printf(LOG_LV_INFO, "\r\n    [RTOS] Test Task Started");
+        switch (request.test_mode)
+        {
+            case ID601_TEST_START:
+            {
+                id601_test_start(&td);
+                while (true == id601_test_process(&td))
+                {
+                    if (td.tout > 0U)
+                    {
+                        osDelay(td.tout);
+                    }
+                }
+                drv_uart_printf(LOG_LV_INFO, "\r\n    [RTOS] Test Task Finished");
+                drv_uart_printf(LOG_LV_INFO, "%s", CLI_PROMPT);
+                break;
+            }
+            case ID601_IOUT_MONITOR_START:
+            {
+                id601_test_iout_monitor_start(request.channel, request.max_curr_lvl, request.vref);
+                break;
+            }
+            case ID601_IOUT_MONITOR_STOP:
+            {
+                id601_test_iout_monitor_stop();
+                drv_uart_printf(LOG_LV_INFO, "\r\n    [RTOS] Test Task Finished");
+                drv_uart_printf(LOG_LV_INFO, "%s", CLI_PROMPT);
+                break;
+            }
+            default:
+            {
+                break;
+            }
+        }
+    }
+    id601_test_iout_monitor_process();
 }
 /* USER CODE END 0 */
