@@ -413,28 +413,38 @@ static void cli_command_execute(void)
             switch (gt_cli_request.val_1)
             {
                 case 1U:
+                {
                     // Handle SIO1 MCU
                     drv_gpio_id804_sio1_mcu(gt_cli_request.val_2 ? ID804_IO_CON : ID804_IO_DIS);
                     drv_uart_printf("\r\n    ID804 SIO1 MCU set to %s.", gt_cli_request.val_2 ? "ENABLE" : "DISABLE");
                     break;
+                }
                 case 2U:
+                {
                     // Handle SIO1 CAN
                     drv_gpio_id804_sio1_can(gt_cli_request.val_2 ? ID804_IO_CON : ID804_IO_DIS);
                     drv_uart_printf("\r\n    ID804 SIO1 CAN set to %s.", gt_cli_request.val_2 ? "ENABLE" : "DISABLE");
                     break;
+                }
                 case 3U:
+                {
                     // Handle SIO1 LVDS
                     drv_gpio_id804_sio1_lvds(gt_cli_request.val_2 ? ID804_IO_CON : ID804_IO_DIS);
                     drv_uart_printf("\r\n    ID804 SIO1 LVDS set to %s.", gt_cli_request.val_2 ? "ENABLE" : "DISABLE");
                     break;
+                }
                 case 4U:
+                {
                     // Handle SIO1 I2C
                     drv_gpio_id804_sio1_i2c(gt_cli_request.val_2 ? ID804_IO_CON : ID804_IO_DIS);
                     drv_uart_printf("\r\n    ID804 SIO1 I2C set to %s.", gt_cli_request.val_2 ? "ENABLE" : "DISABLE");
                     break;
+                }
                 default:
+                {
                     drv_uart_printf("\r\n    Unknown SIO1 sub-command.");
                     break;
+                }
             }
             break;
         }
@@ -452,28 +462,38 @@ static void cli_command_execute(void)
             switch (gt_cli_request.val_1)
             {
                 case 1U:
+                {
                     // Handle SIO2 MCU
                     drv_gpio_id804_sio2_mcu(gt_cli_request.val_2 ? ID804_IO_CON : ID804_IO_DIS);
                     drv_uart_printf("\r\n    ID804 SIO2 MCU set to %s.", gt_cli_request.val_2 ? "ENABLE" : "DISABLE");
                     break;
+                }
                 case 2U:
+                {
                     // Handle SIO2 CAN
                     drv_gpio_id804_sio2_can(gt_cli_request.val_2 ? ID804_IO_CON : ID804_IO_DIS);
                     drv_uart_printf("\r\n    ID804 SIO2 CAN set to %s.", gt_cli_request.val_2 ? "ENABLE" : "DISABLE");
                     break;
+                }
                 case 3U:
+                {
                     // Handle SIO2 LVDS
                     drv_gpio_id804_sio2_lvds(gt_cli_request.val_2 ? ID804_IO_CON : ID804_IO_DIS);
                     drv_uart_printf("\r\n    ID804 SIO2 LVDS set to %s.", gt_cli_request.val_2 ? "ENABLE" : "DISABLE");
                     break;
+                }
                 case 4U:
+                {
                     // Handle SIO2 EOL
                     drv_gpio_id804_sio2_eol(gt_cli_request.val_2 ? ID804_IO_CON : ID804_IO_DIS);
                     drv_uart_printf("\r\n    ID804 SIO2 EOL set to %s.", gt_cli_request.val_2 ? "ENABLE" : "DISABLE");
                     break;
+                }
                 default:
+                {
                     drv_uart_printf("\r\n    Unknown SIO2 sub-command.");
                     break;
+                }
             }
             break;
         }
@@ -586,7 +606,6 @@ static void cli_command_execute(void)
             uint16_t dev_addr = ID804_DEV_ADDR_DUMMY;
             uint16_t target = (uint16_t)gt_cli_request.val_2;
             uint64_t data = gt_cli_request.val_3;
-
             if (GET == gt_cli_request.val_1)
             {
                 id804_read(dev_addr, target, &data);

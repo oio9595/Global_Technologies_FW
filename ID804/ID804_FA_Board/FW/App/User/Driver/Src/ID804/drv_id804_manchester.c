@@ -731,7 +731,7 @@ id804_comm_result_t id804_read_via_me(uint16_t dev_addr, uint8_t cmd, uint64_t* 
         return ID804_COMM_ERR_SPI;
     }
 
-    for (uint16_t idx = 0; idx < id804_daisy_length; ++idx)
+    for (uint16_t idx = 0U; idx < id804_daisy_length; ++idx)
     {
         if (false == drv_spi_receive_dma(spi_rx_buffer + (idx * spi_rx_len), spi_rx_len))
         {
@@ -740,7 +740,7 @@ id804_comm_result_t id804_read_via_me(uint16_t dev_addr, uint8_t cmd, uint64_t* 
         }
     }
 
-    for (uint16_t idx = 0; idx < id804_daisy_length; ++idx)
+    for (uint16_t idx = 0U; idx < id804_daisy_length; ++idx)
     {
         uint16_t idx_start = idx * spi_rx_len;
         if (false == id804_spi_parse_rx_packet(spi_rx_buffer + idx_start, spi_rx_len))
@@ -748,9 +748,9 @@ id804_comm_result_t id804_read_via_me(uint16_t dev_addr, uint8_t cmd, uint64_t* 
             drv_uart_printf("\r\n    SPI Fail at Parse");
             return ID804_COMM_ERR_SPI;
         }
-        for (uint16_t i = 0; i < spi_rx_len; ++i)
+        for (uint16_t i = 0U; i < spi_rx_len; ++i)
         {
-            *p_data = *p_data << 8U | spi_rx_buffer[idx_start + i];
+            *p_data = ((*p_data << 8U) | (spi_rx_buffer[idx_start + i]));
         }
     }
 

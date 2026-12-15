@@ -668,10 +668,10 @@ void id804_strip_init_type_LVDS(void)
     id804_write(0U, ID804_CMD_GOACTIVE, 0U);
     osDelay(1000U);
 
-    id804_write(0U, ID804_CMD_SET_CURR_MAX_LVL, 0xBA3);
+    id804_write(0U, ID804_CMD_SET_CURR_MAX_LVL, 0xBA3U);
     osDelay(1000U);
 
-    id804_write(0U, ID804_CMD_SET_RGB, 0xFFFFFF);
+    id804_write(0U, ID804_CMD_SET_RGB, 0xFFFFFFU);
     osDelay(1000U);
 }
 
@@ -690,22 +690,22 @@ void id804_strip_init_type_CAN(void)
     id804_write(0U, ID804_CMD_GOACTIVE, 0U);
     osDelay(1000U);
 
-    id804_write(0U, ID804_CMD_SET_CURR_MAX_LVL, 0xBA3);
+    id804_write(0U, ID804_CMD_SET_CURR_MAX_LVL, 0xBA3U);
     osDelay(1000U);
 
-    id804_write(0U, ID804_CMD_SET_RGB, 0xFFFFFF);
+    id804_write(0U, ID804_CMD_SET_RGB, 0xFFFFFFU);
     osDelay(1000U);
 }
 
 bool id804_strip_queue_init(void)
 {
+    gt_id804_strip_mode = ID804_STRIP_CAN;
     strip_request_queue = osMessageQueueNew(4U, sizeof(id804_strip_mode_t), NULL);
     return strip_request_queue != NULL;
 }
 
 bool id804_strip_request(void)
 {
-    /* Priority 0: same priority for every request. Timeout 0: never wait. */
     if (osOK != osMessageQueuePut(strip_request_queue, &gt_id804_strip_mode, 0U, 0U))
     {
         drv_uart_printf("\r\n    [RTOS] Queue Error Occurred!");
@@ -738,7 +738,7 @@ void id804_strip_init_task(void)
 {
     id804_strip_mode_t mode;
 
-    if (osMessageQueueGet(strip_request_queue, &mode, NULL, osWaitForever) != osOK)
+    if (osOK != osMessageQueueGet(strip_request_queue, &mode, NULL, osWaitForever))
     {
         return;
     }
@@ -746,12 +746,16 @@ void id804_strip_init_task(void)
     switch (mode)
     {
         case ID804_STRIP_LVDS:
+        {
             id804_strip_init_type_LVDS();
             break;
+        }
 
         case ID804_STRIP_CAN:
+        {
             id804_strip_init_type_CAN();
             break;
+        }
     }
 }
 /* USER CODE END 0 */

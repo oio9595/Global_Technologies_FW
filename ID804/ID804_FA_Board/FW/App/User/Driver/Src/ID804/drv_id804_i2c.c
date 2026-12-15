@@ -67,10 +67,12 @@ static inline bool id804_is_valid_address(uint8_t reg_addr)
 id804_comm_result_t id804_write_via_i2c(uint16_t dev_addr, uint8_t reg_addr, uint64_t data)
 {
     (void)dev_addr;
+
     if (false == id804_is_valid_address(reg_addr))
     {
         return ID804_COMM_ERR_ADDR;
     }
+
     uint8_t i2c_buffer[ID804_I2C_WRITE_SIZE] = { reg_addr, (uint8_t)((data >> 8U) & 0xFFU), (uint8_t)(data & 0xFFU) };
     if (false == drv_i2c_write(i2c_buffer, ID804_I2C_WRITE_SIZE))
     {
