@@ -31,6 +31,17 @@ static uint16_t gn_led_ld_buffer[TOTAL_BLOCK_SIZE];
 static uint8_t gn_pattern_idx;
 static uint32_t gn_vsync_tick;
 
+static bool gb_p2_horizontal = false;
+static uint8_t gn_p2_pos = 0U;
+static bool gb_p2_reverse = false;
+
+const static uint16_t gn_led_test_buffer[TOTAL_BLOCK_SIZE] =
+{
+    100U, 100U, 100U, 100U, 100U, 100U, 100U, 100U, 100U, 100U,
+    100U, 100U, 100U, 100U, 100U, 100U, 100U, 100U, 100U, 100U,
+    100U, 100U, 100U, 100U, 100U, 100U, 100U, 100U, 100U, 100U,
+};
+
 void Vsync_Timer_Start(void)
 {
     LL_TIM_EnableIT_UPDATE(TIM8);
@@ -125,54 +136,42 @@ void LED_Generate_Pattern(uint8_t in_pattern)
     {
         case PATTERN_01:
         {
-            static uint8_t off_col = 0U;
-            static bool direction = false;
-            for (uint8_t i = 0U ; i < TOTAL_BLOCK_SIZE ; ++i)
+            const uint32_t change_sec = 5U;    // 점등 변경 주기 (초)
+            const uint32_t change_frame = change_sec * PATT_CHANGE_1S_FRAME_CNT;
+
+            for (uint8_t i = 0U; i < TOTAL_BLOCK_SIZE; ++i)
             {
-                const uint8_t row = i / BLK_COL_SIZE;
-                const uint8_t col = i % BLK_COL_SIZE;
-                if (off_col == col)
-                {
-                    gn_led_ld_buffer[i] = BLK_OFF_LD_VALUE;
-                }
-                else
+                if (gn_vsync_tick <= change_frame)
                 {
                     gn_led_ld_buffer[i] = BLK_ON_LD_VALUE;
                 }
-            }
-
-            if (gn_vsync_tick % PATT_CHANGE_1S_FRAME_CNT == 0U)
-            {
-                if (false == direction)
-                {
-                    ++off_col;
-                    if (off_col >= BLK_COL_SIZE)
-                    {
-                        off_col = BLK_COL_SIZE - 1U;
-                        direction = true;
-                    }
-                }
                 else
                 {
-                    --off_col;
-                    if (off_col == 0U)
-                    {
-                        direction = false;
-                    }
+                    gn_led_ld_buffer[i] = gn_led_test_buffer[i];
                 }
+            }
+
+            if (gn_vsync_tick >= (change_frame * 2U))
+            {
                 gn_vsync_tick = 0U;
             }
+
             break;
         }
         case PATTERN_02:
         {
-            static uint8_t off_row = 0U;
-            static bool direction = false;
-            for (uint8_t i = 0U ; i < TOTAL_BLOCK_SIZE ; ++i)
+            const uint8_t max_pos = gb_p2_horizontal
+                                    ? BLK_ROW_SIZE
+                                    : BLK_COL_SIZE;
+
+            for (uint8_t i = 0U; i < TOTAL_BLOCK_SIZE; ++i)
             {
                 const uint8_t row = i / BLK_COL_SIZE;
                 const uint8_t col = i % BLK_COL_SIZE;
-                if (off_row == row)
+
+                const uint8_t pos = gb_p2_horizontal ? row : col;
+
+                if (gn_p2_pos == pos)
                 {
                     gn_led_ld_buffer[i] = BLK_OFF_LD_VALUE;
                 }
@@ -184,22 +183,25 @@ void LED_Generate_Pattern(uint8_t in_pattern)
 
             if (gn_vsync_tick % PATT_CHANGE_1S_FRAME_CNT == 0U)
             {
-                if (false == direction)
+                if (false == gb_p2_reverse)
                 {
-                    ++off_row;
-                    if (off_row == BLK_ROW_SIZE - 1U)
+                    ++gn_p2_pos;
+
+                    if (gn_p2_pos == max_pos - 1U)
                     {
-                        direction = true;
+                        gb_p2_reverse = true;
                     }
                 }
                 else
                 {
-                    --off_row;
-                    if (off_row == 0U)
+                    --gn_p2_pos;
+
+                    if (gn_p2_pos == 0U)
                     {
-                        direction = false;
+                        gb_p2_reverse = false;
                     }
                 }
+
                 gn_vsync_tick = 0U;
             }
             break;
@@ -268,6 +270,7 @@ void LED_Change_Pattern(uint8_t in_pattern)
         in_pattern = PATTERN_NONE;
     }
     gn_pattern_idx = in_pattern;
+    gn_vsync_tick = 1U;
 
     if (gn_pattern_idx == PATTERN_NONE)
     {
@@ -294,10 +297,28 @@ void LED_Change_Pattern_to_P1(void)
 void LED_Change_Pattern_to_P2(void)
 {
     gn_pattern_idx = PATTERN_02;
+
+    gb_p2_horizontal = false;
+    gn_p2_pos = 0U;
+    gb_p2_reverse = false;
+
     gn_vsync_tick = 1U;
-    print(LOG_PC, "\r\n    Set Pattern to %u", gn_pattern_idx);
+
+    print(LOG_PC, "\r\n    Set Pattern to 2 (Vertical)");
 }
 
+void LED_Change_Pattern_to_P2_H(void)
+{
+    gn_pattern_idx = PATTERN_02;
+
+    gb_p2_horizontal = true;
+    gn_p2_pos = 0U;
+    gb_p2_reverse = false;
+
+    gn_vsync_tick = 1U;
+
+    print(LOG_PC, "\r\n    Set Pattern to 2 (Horizontal)");
+}
 void LED_Change_Pattern_to_P3(void)
 {
     gn_pattern_idx = PATTERN_03;

@@ -26,6 +26,7 @@ extern uint8_t LED_Get_Pattern(void);
 
 extern void LED_Change_Pattern_to_P1(void);
 extern void LED_Change_Pattern_to_P2(void);
+extern void LED_Change_Pattern_to_P2_H(void);
 extern void LED_Change_Pattern_to_P3(void);
 extern void LED_Change_Pattern_to_None(void);
 

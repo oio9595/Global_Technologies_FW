@@ -91,7 +91,7 @@ typedef struct tag_RING_BUFFER
     uint16_t head;
     uint16_t tail;
     rx_packet_t buffer[RX_BUFF_SIZE];
-  } ring_buffer_t;
+} ring_buffer_t;
 
 static ring_buffer_t gt_ring_buffer;
 static rx_packet_t gt_last_uart_rx;
@@ -102,7 +102,7 @@ typedef struct tag_KEY_INFO
 {
     uint32_t now_state;
     uint32_t prev_state;
-    uint8_t press_cnt;
+    uint16_t press_cnt;
     uint8_t odd_even;
     func_t function[2];
 } key_info_t;
@@ -432,7 +432,7 @@ static void Key_Init(void)
     gt_key_info[KEY_1].function[1] = LED_Change_Pattern_to_None;
 
     gt_key_info[KEY_2].function[0] = LED_Change_Pattern_to_P2;
-    gt_key_info[KEY_2].function[1] = LED_Change_Pattern_to_None;
+    gt_key_info[KEY_2].function[1] = LED_Change_Pattern_to_P2_H;
 
     gt_key_info[KEY_3].function[0] = LED_Change_Pattern_to_P3;
     gt_key_info[KEY_3].function[1] = LED_Change_Pattern_to_None;
