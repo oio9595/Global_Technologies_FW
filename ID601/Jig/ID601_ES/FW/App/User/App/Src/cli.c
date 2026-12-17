@@ -330,7 +330,7 @@ static const cli_cmd_entry_t gt_cli_command[] =
         "ld_config_ld_type <type>"
         "\r\n    Configure the LD_TYPE for LD CONTROL"
         "\r\n    Possible when ID601 is not initiated"
-        "\r\n    0/omitted=list, 1: R+GB, 2: RGB"
+        "\r\n    0/omitted=list, 1: R+GB, 2: RGB, 3: GB+GB, 4: mono"
     }
 };
 
@@ -1439,7 +1439,7 @@ static inline void cli_cmd_function_ld_buff(void)
                 }
                 else
                 {
-                    for (uint16_t c = 0U; c < led_per_ch; ++l)
+                    for (uint16_t c = 0U; c < led_per_ch; ++c)
                     {
                         id601_set_ld_buffer(daisy - 1U, l, c, (uint16_t)value);
                     }
@@ -1617,7 +1617,7 @@ static inline void cli_cmd_function_ld_config_ld_type(void)
         cli_print_command_usage(CLI_CMD_LD_CONFIG_LD_TYPE);
         return;
     }
-    if (type > 2U)
+    if (type > 4U)
     {
         cli_print_invalid_input();
         return;
@@ -1628,12 +1628,28 @@ static inline void cli_cmd_function_ld_config_ld_type(void)
         config.ld_type = 0U;
         drv_uart_printf(LOG_LV_INFO, "\r\n    [CLI] Set LD Type to R+GB");
         drv_id601_set_led_num(6U);
+        drv_id601_set_led_per_ch(3U);
     }
     else if (2U == type)
     {
         config.ld_type = 1U;
         drv_uart_printf(LOG_LV_INFO, "\r\n    [CLI] Set LD Type to RGB");
         drv_id601_set_led_num(12U);
+        drv_id601_set_led_per_ch(3U);
+    }
+    else if (3U == type)
+    {
+        config.ld_type = 0U;
+        drv_uart_printf(LOG_LV_INFO, "\r\n    [CLI] Set LD Type to GB+GB");
+        drv_id601_set_led_num(12U);
+        drv_id601_set_led_per_ch(2U);
+    }
+    else if (4U == type)
+    {
+        config.ld_type = 0U;
+        drv_uart_printf(LOG_LV_INFO, "\r\n    [CLI] Set LD Type to mono");
+        drv_id601_set_led_num(12U);
+        drv_id601_set_led_per_ch(1U);
     }
     id601_config_ld_control(&config);
 }

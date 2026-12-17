@@ -582,7 +582,8 @@ static bool id601_ld_12B_transfer_command(const uint16_t* p_data)
         {
             for (uint16_t led = 0U; led < led_per_ch; ++led)
             {
-                uint32_t payload = p_data[device_index * led_num * led_per_ch + ch * led_per_ch + led];
+                uint32_t payload = p_data[device_index * ID601_LED_NUM_MAX * ID601_LED_PER_CH_MAX
+                        + ch * ID601_LED_PER_CH_MAX + led];
                 uint16_t frame_length = ID601_LD_12B_PAYLOAD_BIT_COUNT;
                 tx_ccr_count += id601_encode_ccr_buffer_from_serial(payload, (gn_id601_tx_ccr_buffer + tx_ccr_count), frame_length);
             }
@@ -617,7 +618,8 @@ static bool id601_ld_14B_transfer_command(const uint16_t* p_data)
         {
             for (uint16_t led = 0U; led < led_per_ch; ++led)
             {
-                uint32_t payload = p_data[device_index * led_num * led_per_ch + ch * led_per_ch + led];
+                uint32_t payload = p_data[device_index * ID601_LED_NUM_MAX * ID601_LED_PER_CH_MAX
+                        + ch * ID601_LED_PER_CH_MAX + led];
                 uint16_t frame_length = ID601_LD_14B_PAYLOAD_BIT_COUNT;
                 tx_ccr_count += id601_encode_ccr_buffer_from_serial(payload, (gn_id601_tx_ccr_buffer + tx_ccr_count), frame_length);
             }
@@ -2554,9 +2556,9 @@ bool id601_set_dimming_mode(void)
             }
             case ID601_ADDR_GENERAL_MAX_CURR_LEVEL:
             {
-                const uint16_t _r0D_MAX_CURR_LEVEL3 = 5U;
-                const uint16_t _r0D_MAX_CURR_LEVEL2 = 5U;
-                const uint16_t _r0D_MAX_CURR_LEVEL1 = 5U;
+                const uint16_t _r0D_MAX_CURR_LEVEL3 = 0U; // 5U;
+                const uint16_t _r0D_MAX_CURR_LEVEL2 = 0U; // 5U;
+                const uint16_t _r0D_MAX_CURR_LEVEL1 = 0U; // 5U;
                 if (false == id601_write_max_current_level(daisy, _r0D_MAX_CURR_LEVEL3, _r0D_MAX_CURR_LEVEL2, _r0D_MAX_CURR_LEVEL1))
                 {
                     ret = false;
@@ -2592,8 +2594,71 @@ bool id601_set_dimming_mode(void)
             }
             case ID601_ADDR_GENERAL_CH_LD_TYPE:
             {
-                const uint16_t even_ch_ld_type = (0U == p_ld_control->ld_type) ? 1U : 0U;
-                if (false == id601_write_ch_ld_type(daisy, even_ch_ld_type, 0U, even_ch_ld_type, 0U, even_ch_ld_type, 0U, even_ch_ld_type, 0U, even_ch_ld_type, 0U, even_ch_ld_type, 0U))
+                const uint16_t ld_type = p_ld_control->ld_type;
+                uint16_t ch_ld_type[12] = { 0U };
+                switch (ld_type)
+                {
+                    case 0U:
+                    {
+                        if ((6U == led_num) && (3U == led_per_ch)) // R+GB
+                        {
+                            ch_ld_type[0] = 0U; // 1LD
+                            ch_ld_type[1] = 1U; // 2LD
+                            ch_ld_type[2] = 0U;
+                            ch_ld_type[3] = 1U;
+                            ch_ld_type[4] = 0U;
+                            ch_ld_type[5] = 1U;
+                            ch_ld_type[6] = 0U;
+                            ch_ld_type[7] = 1U;
+                            ch_ld_type[8] = 0U;
+                            ch_ld_type[9] = 1U;
+                            ch_ld_type[10] = 0U;
+                            ch_ld_type[11] = 1U;
+                        }
+                        else if ((12U == led_num) && (2U == led_per_ch)) // GB+GB
+                        {
+                            ch_ld_type[0] = 1U; // 2LD
+                            ch_ld_type[1] = 1U; // 2LD
+                            ch_ld_type[2] = 1U;
+                            ch_ld_type[3] = 1U;
+                            ch_ld_type[4] = 1U;
+                            ch_ld_type[5] = 1U;
+                            ch_ld_type[6] = 1U;
+                            ch_ld_type[7] = 1U;
+                            ch_ld_type[8] = 1U;
+                            ch_ld_type[9] = 1U;
+                            ch_ld_type[10] = 1U;
+                            ch_ld_type[11] = 1U;
+                        }
+                        else if ((12U == led_num) && (1U == led_per_ch)) // mono
+                        {
+                            ch_ld_type[0] = 0U; // 1LD
+                            ch_ld_type[1] = 0U; // 1LD
+                            ch_ld_type[2] = 0U;
+                            ch_ld_type[3] = 0U;
+                            ch_ld_type[4] = 0U;
+                            ch_ld_type[5] = 0U;
+                            ch_ld_type[6] = 0U;
+                            ch_ld_type[7] = 0U;
+                            ch_ld_type[8] = 0U;
+                            ch_ld_type[9] = 0U;
+                            ch_ld_type[10] = 0U;
+                            ch_ld_type[11] = 0U;
+                        }
+                        else
+                        {
+                            USER_ASSERT(false);
+                        }
+                        break;
+                    }
+                    case 1U:
+                    {
+                        break;
+                    }
+                };
+                if (false == id601_write_ch_ld_type(daisy,
+                    ch_ld_type[11], ch_ld_type[10], ch_ld_type[9], ch_ld_type[8], ch_ld_type[7], ch_ld_type[6],
+                    ch_ld_type[ 5], ch_ld_type[ 4], ch_ld_type[3], ch_ld_type[2], ch_ld_type[1], ch_ld_type[0]))
                 {
                     ret = false;
                 }

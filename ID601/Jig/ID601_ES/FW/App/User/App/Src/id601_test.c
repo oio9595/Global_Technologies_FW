@@ -1354,7 +1354,6 @@ bool id601_manual_test_setup(uint16_t test_list, uint16_t option1, uint16_t opti
 
             drv_tim_vsync_start();
             drv_uart_printf(LOG_LV_INFO, "\r\n    [ID601] Vsync started");
-
             break;
         }
         case MANUAL_TEST_BIST:
