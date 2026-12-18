@@ -50,6 +50,7 @@
 static uint16_t gn_id601_ld_buffer[ID601_DAISY_LENGTH_MAX][ID601_LED_NUM_MAX][ID601_LED_PER_CH_MAX];
 static bool gb_id601_fault_read_enabled;
 static bool gb_id601_ld_transfer_enabled;
+static bool gb_id601_vref_transition_enabled;
 
 static id601_ld_control_reg_t gt_id601_ld_control;
 /* USER CODE END PV */
@@ -60,6 +61,7 @@ void id601_dimming_init(void)
 {
     gb_id601_fault_read_enabled = true;
     gb_id601_ld_transfer_enabled = true;
+    gb_id601_vref_transition_enabled = false;
 
     gt_id601_ld_control.sv_no = ID601_SV_NO_DEFAULT;
     gt_id601_ld_control.ld_type = ID601_LD_TYPE_DEFAULT;
@@ -110,6 +112,15 @@ bool id601_get_ld_transfer_enabled(void)
     return gb_id601_ld_transfer_enabled;
 }
 
+void id601_config_vref_transition(bool enable)
+{
+    gb_id601_vref_transition_enabled = enable;
+}
+bool id601_get_vref_transition_enabled(void)
+{
+    return gb_id601_vref_transition_enabled;
+}
+
 uint16_t id601_get_ld_size_max(void)
 {
     if (0U == gt_id601_ld_control.pwm_res)
@@ -149,6 +160,28 @@ void id601_vsync_dimming_task(void)
         {
             drv_uart_printf(LOG_LV_WARN, "\r\n    [ID601] %s: Failed to transfer LD.", __func__);
             return;
+        }
+    }
+
+    if (true == gb_id601_vref_transition_enabled)
+    {
+        const uint16_t vref_even = 4095U;
+        const uint16_t vref_odd = 100U;
+        static bool vsync_even = false;
+
+        if (false == vsync_even)
+        {
+            id601_write_max_curr_vref1(0U, vref_even);
+            id601_write_max_curr_vref2(0U, vref_even);
+            id601_write_max_curr_vref3(0U, vref_even);
+            vsync_even = true;
+        }
+        else
+        {
+            id601_write_max_curr_vref1(0U, vref_odd);
+            id601_write_max_curr_vref2(0U, vref_odd);
+            id601_write_max_curr_vref3(0U, vref_odd);
+            vsync_even = false;
         }
     }
 }

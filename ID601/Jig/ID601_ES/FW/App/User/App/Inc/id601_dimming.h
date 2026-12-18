@@ -76,6 +76,9 @@ extern bool id601_get_fault_read_enabled(void);
 extern void id601_config_ld_transfer(bool enable);
 extern bool id601_get_ld_transfer_enabled(void);
 
+extern void id601_config_vref_transition(bool enable);
+extern bool id601_get_vref_transition_enabled(void);
+
 extern uint16_t id601_get_ld_size_max(void);
 
 extern uint16_t* id601_get_ld_buffer(void);

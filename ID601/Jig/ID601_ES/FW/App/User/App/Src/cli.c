@@ -71,7 +71,8 @@ typedef enum tag_CLI_CMD_LIST
 
     CLI_CMD_LD_BUFF,
     CLI_CMD_LD_CONFIG_FAULT_READ_ENABLE,
-    CLI_CMD_LD_CONFIG_LD_TRANS_ENABLE,
+    CLI_CMD_LD_CONFIG_LD_TRANSFER_ENABLE,
+    CLI_CMD_LD_CONFIG_VREF_TRANSITION_ENABLE,
     CLI_CMD_LD_CONFIG_PWM_RES,
     CLI_CMD_LD_CONFIG_SV_NO,
     CLI_CMD_LD_CONFIG_SYNC_MODE,
@@ -294,10 +295,17 @@ static const cli_cmd_entry_t gt_cli_command[] =
         "\r\n    0/omitted=list, 1=disable, 2=enable"
     },
     {
-        CLI_CMD_LD_CONFIG_LD_TRANS_ENABLE,
+        CLI_CMD_LD_CONFIG_LD_TRANSFER_ENABLE,
         "ld_config_ld_trans_enable",
         "ld_config_ld_trans_enable <enable>"
         "\r\n    Configure the LD transfer enable for vsync task"
+        "\r\n    0/omitted=list, 1=disable, 2=enable"
+    },
+    {
+        CLI_CMD_LD_CONFIG_VREF_TRANSITION_ENABLE,
+        "ld_config_vref_transition_enable",
+        "ld_config_vref_transition_enable <enable>"
+        "\r\n    Configure the VREF transition enable for vsync task"
         "\r\n    0/omitted=list, 1=disable, 2=enable"
     },
     {
@@ -1510,13 +1518,13 @@ static inline void cli_cmd_function_ld_config_fault_read_enable(void)
         id601_config_fault_read(false);
     }
 }
-static inline void cli_cmd_function_ld_config_ld_trans_enable(void)
+static inline void cli_cmd_function_ld_config_ld_transfer_enable(void)
 {
     const uint32_t enable = gt_cli_request.val_1;
     const bool is_enable = (2U == enable);
     if (0U == enable)
     {
-        cli_print_command_usage(CLI_CMD_LD_CONFIG_LD_TRANS_ENABLE);
+        cli_print_command_usage(CLI_CMD_LD_CONFIG_LD_TRANSFER_ENABLE);
         return;
     }
     if (enable > 2U)
@@ -1533,6 +1541,31 @@ static inline void cli_cmd_function_ld_config_ld_trans_enable(void)
     {
         drv_uart_printf(LOG_LV_INFO, "\r\n    [CLI] LD Transfer Disabled");
         id601_config_ld_transfer(false);
+    }
+}
+static inline void cli_cmd_function_ld_config_vref_transition_enable(void)
+{
+    const uint32_t enable = gt_cli_request.val_1;
+    const bool is_enable = (2U == enable);
+    if (0U == enable)
+    {
+        cli_print_command_usage(CLI_CMD_LD_CONFIG_VREF_TRANSITION_ENABLE);
+        return;
+    }
+    if (enable > 2U)
+    {
+        cli_print_invalid_input();
+        return;
+    }
+    if (true == is_enable)
+    {
+        drv_uart_printf(LOG_LV_INFO, "\r\n    [CLI] VREF Transition Enabled");
+        id601_config_vref_transition(true);
+    }
+    else
+    {
+        drv_uart_printf(LOG_LV_INFO, "\r\n    [CLI] VREF Transition Disabled");
+        id601_config_vref_transition(false);
     }
 }
 static inline void cli_cmd_function_ld_config_pwm_res(void)
@@ -1798,9 +1831,14 @@ static void cli_command_execute(void)
             cli_cmd_function_ld_config_fault_read_enable();
             break;
         }
-        case CLI_CMD_LD_CONFIG_LD_TRANS_ENABLE:
+        case CLI_CMD_LD_CONFIG_LD_TRANSFER_ENABLE:
         {
-            cli_cmd_function_ld_config_ld_trans_enable();
+            cli_cmd_function_ld_config_ld_transfer_enable();
+            break;
+        }
+        case CLI_CMD_LD_CONFIG_VREF_TRANSITION_ENABLE:
+        {
+            cli_cmd_function_ld_config_vref_transition_enable();
             break;
         }
         case CLI_CMD_LD_CONFIG_PWM_RES:

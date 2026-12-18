@@ -41,7 +41,7 @@ typedef struct tag_ID601_LD_INFO
 
 /* Private define ------------------------------------------------------------*/
 /* USER CODE BEGIN PD */
-#define ID601_DAISY_LENGTH_INITIAL          (5U)
+#define ID601_DAISY_LENGTH_INITIAL          (1U)
 #define ID601_LED_NUM_INITIAL               (12U)
 #define ID601_LED_PER_CH_INITIAL            (3U)
 
