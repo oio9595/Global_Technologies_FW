@@ -432,7 +432,7 @@ static void Key_Init(void)
     gt_key_info[KEY_1].function[1] = LED_Change_Pattern_to_None;
 
     gt_key_info[KEY_2].function[0] = LED_Change_Pattern_to_P2;
-    gt_key_info[KEY_2].function[1] = LED_Change_Pattern_to_P2_H;
+    gt_key_info[KEY_2].function[1] = LED_Change_Pattern_to_None;
 
     gt_key_info[KEY_3].function[0] = LED_Change_Pattern_to_P3;
     gt_key_info[KEY_3].function[1] = LED_Change_Pattern_to_None;
